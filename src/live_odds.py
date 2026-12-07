@@ -183,6 +183,10 @@ def parse_polymarket(events: list[dict], model: Model, key: MatchKey) -> list[Qu
             prices = [_f(p) for p in _jl(m.get("outcomePrices"))]
             if len(outcomes) != 2 or len(prices) != 2 or None in prices:
                 continue
+            # settled-but-not-closed markets linger at 1/0 (seen on the first
+            # PC probe 2026-12-07: an Aug 1 match still listed as open)
+            if max(prices) >= 0.99 or ev.get("ended") is True:
+                continue
             teams = _pair_matches(model, outcomes, key)
             if not teams:
                 continue

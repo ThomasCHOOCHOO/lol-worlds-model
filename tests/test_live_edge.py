@@ -148,6 +148,13 @@ class Parsers(unittest.TestCase):
         blg = next(x for x in q if x.market == "series" and x.team == "Bilibili Gaming")
         self.assertAlmostEqual(blg.decimal, 1 / (1 - 0.43))
 
+    def test_polymarket_skips_settled(self):
+        ev = [{"slug": "lol-gen-blg-2026-08-01", "markets": [
+            {"question": "LoL: Gen.G vs Bilibili Gaming (BO1)", "groupItemTitle": "Match Winner",
+             "outcomes": '["Gen.G", "Bilibili Gaming"]', "outcomePrices": '["1", "0"]',
+             "bestBid": 0.999, "bestAsk": 1, "sportsMarketType": "moneyline"}]}]
+        self.assertEqual(parse_polymarket(ev, MODEL, KEY), [])
+
     def test_oddspapi(self):
         now = time.time()
         fixture = {"fixtureId": "id1800", "participant1Name": "Gen.G", "participant2Name": "Bilibili Gaming"}
