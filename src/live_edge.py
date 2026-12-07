@@ -41,6 +41,10 @@ from live_odds import Budget, MatchKey, OddsPapiSource, http_json  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 GW = "https://esports-api.lolesports.com/persisted/gw/"
 FEED = "https://feed.lolesports.com/livestats/v1/window/"
+# The window endpoint WITHOUT startingTime returns the game's first frames, not
+# the latest (found 2026-12-07, app branch claude/project-thread-4ihdsb).
+# Lag behind real time is a GUESS (community trackers use 45-60 s).
+FEED_LAG_S = 60
 
 
 def lolesports_key() -> str:
@@ -82,11 +86,23 @@ class Feed:
     def event(self, match_id: str) -> dict:
         return self.gw(f"getEventDetails?id={match_id}").get("data", {}).get("event", {}) or {}
 
-    def window(self, game_id: str) -> dict:
+    def window(self, game_id: str, latest: bool = True) -> dict:
+        """latest=True: frames from FEED_LAG_S ago (startingTime, RFC 3339,
+        whole 10 s). latest=False: no startingTime, which returns the game's
+        FIRST frames (used once per game to find the start time)."""
+        url = f"{FEED}{game_id}"
+        if latest:
+            t = int(time.time() - FEED_LAG_S) // 10 * 10
+            url += "?startingTime=" + datetime.fromtimestamp(t, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         try:
-            return http_json(f"{FEED}{game_id}")
+            return http_json(url)
         except (urllib.error.URLError, ValueError, TimeoutError):
             return {}
+
+    def game_start(self, game_id: str) -> float | None:
+        first = [f for f in self.window(game_id, latest=False).get("frames", []) or []
+                 if f.get("gameState") == "in_game"]
+        return live_odds._parse_ts(first[0].get("rfc460Timestamp")) if first else None
 
 
 def game_sides(match: dict) -> list[dict]:
@@ -247,13 +263,16 @@ class Watcher:
                 snap = snapshot(w)
                 if snap:
                     if cur["id"] not in self.game_start:
-                        # first sight of this game: if it is already well under
-                        # way (joined mid-game), back-date the start from gold
+                        # first sight of this game: start = first in_game frame
+                        # of the no-startingTime window; fallback estimate from gold
                         first = snap["first_ts"] or snap["ts"]
                         est = gold_minutes(snap)
+                        start = None if self.args.minutes_offset is not None else self.feed.game_start(cur["id"])
                         if self.args.minutes_offset is not None:
                             first -= self.args.minutes_offset * 60
-                        elif est >= 3 and snap["ts"] - first < 120:  # short window, game already running
+                        elif start is not None and start <= first:
+                            first = start
+                        elif est >= 3:
                             first -= est * 60
                             self.clock_note[cur["id"]] = f"joined mid-game, clock estimated from gold (~{est:.0f} min)"
                         self.game_start[cur["id"]] = first

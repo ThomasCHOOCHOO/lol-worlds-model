@@ -193,7 +193,10 @@ class FakeFeed:
             {"number": 2, "id": "g2", "state": "inProgress", "teams": [{"id": "a", "side": "blue"}, {"id": "b", "side": "red"}]},
             {"number": 3, "id": "g3", "state": "unstarted", "teams": []}]}}
 
-    def window(self, gid):
+    def game_start(self, gid):
+        return None  # first-frames window unavailable: exercises the gold fallback
+
+    def window(self, gid, latest=True):
         frames = []
         for i in range(10):
             t = self.t0 + i * 1
@@ -205,6 +208,19 @@ class FakeFeed:
 
 
 class WatcherOffline(unittest.TestCase):
+    def test_clock_from_first_frames(self):
+        import live_edge
+        args = SimpleNamespace(no_oddspapi=True, oddspapi_cap=200, oddspapi_every=600, odds_every=10**9,
+                               bankroll=100.0, max_age=60.0, minutes_offset=None)
+        feed = FakeFeed(time.time() - 9)
+        feed.game_start = lambda gid: feed.t0 - 22 * 60
+        w = live_edge.Watcher(args, MODEL, feed, feed.live_matches()[0])
+        w.log = Path("/tmp/live_edge_test.jsonl")
+        w.odds_at = time.time()
+        s = w.poll()
+        self.assertTrue(21.5 < s["game"]["minutes"] < 22.5, s["game"]["minutes"])
+        self.assertEqual(s["game"]["bucket"], 20)
+
     def test_one_poll_end_to_end(self):
         import live_edge
         args = SimpleNamespace(no_oddspapi=True, oddspapi_cap=200, oddspapi_every=600, odds_every=0,

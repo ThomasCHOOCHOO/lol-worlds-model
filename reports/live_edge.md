@@ -68,6 +68,6 @@ plan with WebSocket (quote by sales, unknown cost).
 2. Polymarket filter `tag_slug=league-of-legends` is a guess. If `--probe` shows 0 `lol-*` events, the tag needs fixing.
 3. OddsPapi map-winner markets 1847..1855 are assumed to be maps 1..5 in id order, unverified. Series market 181 is verified.
 4. In-play Kelly is capped at half Kelly (my call: the adaptive rule's evidence is pre-game holdout data).
-5. Game clock: the feed window has no clock. Counted from the first frame the tool sees; if joining mid-game it is estimated from team gold (~1,650 gold/min per team, rough). `--minutes-offset 14` overrides.
+5. Game clock: start = first in_game frame of the window called without startingTime (that call returns the game's first frames); latest stats use startingTime = now minus 60 s (lag is a guess, same as the app fix on branch claude/project-thread-4ihdsb). Fallback if the start lookup fails: estimate from team gold (~1,650 gold/min per team, rough). `--minutes-offset 14` overrides.
 6. The live model was trained with gold AND kills summed twice (team row + 5 player rows, `src/train_live.py`). The app (and this tool, for parity) doubles gold but not kills. Kill coefficients are tiny (0.02 to 0.03), so the effect is small, but it should be fixed in both places together.
 7. Default artifacts are the model repo's v1.3.8 file (corrected Elo, no region offsets). The app serves v1.4.0 (region offsets, older Elo). Use `--artifacts <path>` to switch.
