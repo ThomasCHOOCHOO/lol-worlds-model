@@ -24,3 +24,6 @@
 - new games 2026-10-08 -> 2026-10-16; version 1.3.1 -> 1.3.2
 - copied phone_artifacts.json to app (1208 KB)
 - done: snapshot 2026-10-16, version 1.3.2, holdout n=3368 acc=0.6508 ece=0.0
+
+## 2026-12-07 22:05 UTC (src/pipeline.py)
+- status: ratings-refreshed; data through 2026-12-06; gate skipped
