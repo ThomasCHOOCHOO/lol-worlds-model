@@ -45,9 +45,12 @@ columns (those have format issues in 2026 data). Bans come from team rows.
 Outputs:
   data/processed/features.csv - one row per game with the features above
                                 (including elo_diff_adj)
-  model/snapshots.joblib          - final Elo/form/eg_gold/champion-power/team-comfort
-                                   snapshots (as of the latest game date) for predict.py,
-                                   plus per-team region + the region offset table
+  data/processed/snapshots.joblib - final Elo/form/eg_gold/champion-power/team-comfort
+                                   snapshots (as of the latest game date), plus per-team
+                                   region + the region offset table. NOT model/: the
+                                   shipped model/snapshots.joblib is only replaced by
+                                   src/pipeline.py when it exports a new version.
+                                   SNAPSHOTS_OUT overrides the path.
 """
 import argparse
 import os
@@ -62,7 +65,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from region_offsets import apply_offsets, load_offsets, load_team_year  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW_DIR = os.path.join(BASE, "data", "raw")
+RAW_DIR = os.environ.get("LOL_RAW_DIR") or os.path.join(BASE, "data", "raw")
 PROC_DIR = os.path.join(BASE, "data", "processed")
 MODEL_DIR = os.path.join(BASE, "model")
 
@@ -500,8 +503,10 @@ def main():
         "champ_power_by_patch": champ_power_by_patch,
         "team_champ_comfort": {f"{team}||{champ}": v for (team, champ), v in tc_snap.items()},
     }
-    joblib.dump(snapshots, os.path.join(MODEL_DIR, "snapshots.joblib"))
-    print("wrote model/snapshots.joblib")
+    snap_out = os.environ.get("SNAPSHOTS_OUT") or os.path.join(PROC_DIR, "snapshots.joblib")
+    os.makedirs(os.path.dirname(snap_out), exist_ok=True)
+    joblib.dump(snapshots, snap_out)
+    print(f"wrote {snap_out}")
 
 
 if __name__ == "__main__":

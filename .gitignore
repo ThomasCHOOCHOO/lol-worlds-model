@@ -6,3 +6,4 @@ __pycache__/
 data/
 # OS/editor
 .DS_Store
+model/model.joblib

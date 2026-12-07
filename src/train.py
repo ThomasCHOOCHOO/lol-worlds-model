@@ -7,6 +7,9 @@ Pipeline (all walk-forward, no leakage):
     (IsotonicRegression fit on that tail, out-of-bounds clipped).
   * Two models are trained: `full` (all features incl. draft) and
     `nodraft` (elo_diff_adj, eg_gold_diff, blue_edge) for pre-draft predictions.
+    Both are pinned to LogisticRegression: the phone artifact needs a linear
+    model, and HGB's validation edge on `full` (0.0004 on Dec 2026 data) is
+    noise. Before this pin, a retrain could pick HGB and export would crash.
   * Region-strength offsets (src/region_offsets.py): both models train on
     elo_diff_adj = elo_diff + off[region_blue] - off[region_red], which
     corrects weak-region Elo inflation. train.py requires the elo_diff_adj
@@ -74,11 +77,13 @@ NODRAFT_FEATURES = ["elo_diff_adj", "eg_gold_diff", "blue_edge"]
 # Backtest baseline only: unadjusted Elo, for the region-offset gate.
 FULL_FEATURES_BASE = ["elo_diff", "eg_gold_diff", "blue_edge", "d_power", "d_comfort", "ban_edge"]
 
-FIT_END = "2026-07-01"
-CAL_END = "2026-10-01"
+# Shipped windows. src/pipeline.py overrides them (LOL_FIT_END / LOL_CAL_END /
+# LOL_CAL_FIT_END) to train a shifted-window candidate for the shipping gate.
+FIT_END = os.environ.get("LOL_FIT_END", "2026-07-01")
+CAL_END = os.environ.get("LOL_CAL_END", "2026-10-01")
 # Nested split: the honest calibration map is fit on [FIT_END, CAL_FIT_END)
 # and graded on the untouched slice [CAL_FIT_END, CAL_END).
-CAL_FIT_END = "2026-09-01"
+CAL_FIT_END = os.environ.get("LOL_CAL_FIT_END", "2026-09-01")
 # Coarsening: no calibration step may rest on fewer than this many fit games
 # (caps the binomial SE of any step at sqrt(0.25/100) = 0.05).
 CAL_MIN_STEP_COUNT = 100
@@ -144,7 +149,8 @@ def ece(y_true, p, n_bins=10):
     return float(total)
 
 
-def honest_map_from_bundle(bundle, df, key="full"):
+def honest_map_from_bundle(bundle, df, key="full", fit_end=None,
+                           cal_fit_end=None, cal_end=None):
     """Build the HONEST calibration map from an existing trained bundle.
 
     The base model (fitted on pre-FIT_END games) is untouched. The isotonic
@@ -155,6 +161,10 @@ def honest_map_from_bundle(bundle, df, key="full"):
       {xs, ys, fitted_on, n, honest_eval{logloss, ece, n}}
     and report_dict carries the full honest-vs-shipped comparison.
     """
+    fit_end = fit_end or FIT_END
+    cal_fit_end = cal_fit_end or CAL_FIT_END
+    cal_end = cal_end or CAL_END
+    fitted_on = f"{fit_end}..{(pd.Timestamp(cal_fit_end) - pd.Timedelta(days=1)).date()}"
     feats = bundle[f"features_{key}"]
     scaler = bundle[f"scaler_{key}"]
     base_model = bundle[f"model_{key}"].base_model
@@ -163,9 +173,9 @@ def honest_map_from_bundle(bundle, df, key="full"):
     Xs = scaler.transform(X)
     p_raw = np.clip(base_model.predict_proba(Xs)[:, 1], PRED_MIN, PRED_MAX)
 
-    fit_m = (df["date"] >= FIT_END) & (df["date"] < CAL_FIT_END)
-    eval_m = (df["date"] >= CAL_FIT_END) & (df["date"] < CAL_END)
-    tail_m = (df["date"] >= FIT_END) & (df["date"] < CAL_END)
+    fit_m = (df["date"] >= fit_end) & (df["date"] < cal_fit_end)
+    eval_m = (df["date"] >= cal_fit_end) & (df["date"] < cal_end)
+    tail_m = (df["date"] >= fit_end) & (df["date"] < cal_end)
     y_fit, y_eval, y_tail = y[fit_m], y[eval_m], y[tail_m]
     p_fit, p_eval, p_tail = p_raw[fit_m], p_raw[eval_m], p_raw[tail_m]
 
@@ -185,7 +195,7 @@ def honest_map_from_bundle(bundle, df, key="full"):
     honest_json = {
         "xs": [float(v) for v in xs_c],
         "ys": [float(v) for v in ys_c],
-        "fitted_on": "2026-07-01..2026-08-31",
+        "fitted_on": fitted_on,
         "n": int(fit_m.sum()),
         "honest_eval": {
             "logloss": float(log_loss(y_eval, p_eval_honest)),
@@ -195,7 +205,7 @@ def honest_map_from_bundle(bundle, df, key="full"):
     }
     report = {
         "key": key,
-        "fitted_on": "2026-07-01..2026-08-31",
+        "fitted_on": fitted_on,
         "n_fit": int(fit_m.sum()),
         "n_eval": int(eval_m.sum()),
         "n_steps_coarsened": len(xs_c),
@@ -316,7 +326,7 @@ def main():
         Xs = scaler.transform(X)
         name, model, info = fit_winner(Xs[fit_mask], y[fit_mask],
                                       Xs[cal_mask], y[cal_mask], sw_fit,
-                                      force_lr=(key == "nodraft"))
+                                      force_lr=True)
         print(f"[{key}] winner: {name} {info}")
         # isotonic map fit UNWEIGHTED on the recent tail (see module docstring)
         calib = IsotonicCalibrated(model).fit(Xs[cal_mask], y[cal_mask])

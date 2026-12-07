@@ -39,6 +39,7 @@ import numpy as np
 
 from model_utils import IsotonicCalibrated  # noqa: F401  (needed to unpickle model.joblib)
 from region_offsets import load_offsets
+from shipped_model import load_shipped_bundle, shipped_offsets
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MODEL_DIR = os.path.join(BASE, "model")
@@ -84,7 +85,10 @@ def resolve_team(tag):
 
 
 def load_bundle():
-    bundle = joblib.load(os.path.join(MODEL_DIR, "model.joblib"))
+    # Models come from the shipped phone artifact (model/phone_artifacts.json),
+    # the same coefficients/calibration/region offsets the app uses. There is
+    # no model.joblib any more: it drifted from the app and crashed.
+    bundle, art = load_shipped_bundle()
     snaps = joblib.load(os.path.join(MODEL_DIR, "snapshots.joblib"))
     # case-insensitive champion lookup; per-patch tables (patch-aware power)
     patch_tables = {
@@ -111,6 +115,14 @@ def load_bundle():
         _off, _tr = load_offsets()
         snaps.setdefault("region_offsets", _off)
         snaps.setdefault("team_region", _tr)
+    # The shipped artifact wins: its offsets and team regions are what the
+    # models were trained with and what the app applies.
+    art_off, art_region = shipped_offsets(art)
+    if art_off:
+        snaps["region_offsets"] = dict(art_off)
+        snaps["team_region"] = {**snaps.get("team_region", {}), **art_region}
+    if "blue_edge" in art:
+        snaps["blue_edge"] = art["blue_edge"]
     return bundle, snaps, champ_power
 
 

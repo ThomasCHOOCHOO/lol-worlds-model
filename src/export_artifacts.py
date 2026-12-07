@@ -195,7 +195,11 @@ def main():
                          "artifact unchanged without it")
     args = ap.parse_args()
 
-    bundle, snaps, champ_power = load_bundle()
+    # Full re-export from a fresh train.py bundle (model/model.joblib, not in
+    # git). Routine refreshes use src/pipeline.py, which keeps the shipped
+    # models and only swaps ratings.
+    _shipped, snaps, champ_power = load_bundle()
+    bundle = joblib.load(os.path.join(MODEL_DIR, "model.joblib"))
     snapshot_date = snaps["as_of"][:10]
 
     full_json = model_to_json(bundle, "full")
