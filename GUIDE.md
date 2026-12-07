@@ -184,25 +184,19 @@ rest/fatigue, knockout experience — reversed! — comeback factor). Details in
 
 ## 5. Retraining & upkeep
 
-Full rebuild (after new games are played):
+One command after new games are played:
 
 ```powershell
-.venv\Scripts\python.exe src\build_features.py   # walk-forward features
-.venv\Scripts\python.exe src\train.py            # fit + calibrate + metrics
-.venv\Scripts\python.exe src\train_live.py       # in-game models
-.venv\Scripts\python.exe src\export_artifacts.py  # phone_artifacts.json
-.venv\Scripts\python.exe src\validate_export.py   # must print ALL CHECKS PASSED
+py -3.13 src\pipeline.py --to-app
 ```
 
-`src/refresh.py` automates this end-to-end (download → backup → retrain →
-version bump → validate → copy artifacts); it no-ops cleanly when
-Oracle's Elixir is unreachable. Data refresh runs automatically after each
-tournament stage during Worlds.
+It pulls data, rebuilds features in a scratch copy, runs the shipping gate,
+exports new ratings with the shipped coefficients, checks CLI = app, and
+copies the file into the app repo. Coefficients change only when the gate
+passes and you add `--promote-model`. See README "Updating the model".
 
-To ship a new model to the phone: copy the regenerated
-`model/phone_artifacts.json` to the app's `src/data/phone_artifacts.json`,
-re-run the parity check (`node scripts/parity_check.mjs` in the app repo —
-must pass), reinstall via Expo Go.
+Then in the app repo: `npm run parity` (must pass), commit, and merge to
+`main` (that deploys).
 
 ---
 

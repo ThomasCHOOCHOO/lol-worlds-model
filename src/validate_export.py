@@ -142,11 +142,22 @@ def main():
         assert abs(t["elo"] - (t["elo_raw"] + t["roster_delta"])) < 1e-9, team
     print("roster identity (elo == elo_raw + delta): OK")
 
+    # The checks below compare the JSON against a fresh train.py bundle
+    # (model/model.joblib, built by a full re-export). Routine refreshes keep
+    # the shipped models and are checked by src/pipeline.py instead.
+    sk_path = os.path.join(BASE, "model", "model.joblib")
+    if not os.path.exists(sk_path):
+        print("no model/model.joblib (full re-export only): sklearn checks skipped")
+        print("\nRESULT:", "ALL CHECKS PASSED" if ok else "FAILURES PRESENT")
+        return 0 if ok else 1
+    import joblib
+    bundle_sk = joblib.load(sk_path)
+
     # isotonic map vs sklearn wrapper on random raw probs
     rng = np.random.default_rng(1)
     worst = 0.0
     for key in ("full", "nodraft"):
-        ir = bundle[f"model_{key}"].ir
+        ir = bundle_sk[f"model_{key}"].ir
         pts = rng.uniform(0, 1, 5000)
         sk = np.clip(ir.predict(np.clip(pts, 1e-6, 1 - 1e-6)), 1e-6, 1 - 1e-6)
         mine = np.array([calibrate(p, art["models"][key]["calibration"]) for p in pts])
@@ -208,7 +219,7 @@ def main():
                            parse_dates=["date"])
     honest_ok = True
     for key in ("full", "nodraft"):
-        hj, _ = _honest_map(bundle, df_full, key)
+        hj, _ = _honest_map(bundle_sk, df_full, key)
         cj = art["models"][key].get("calibration_honest")
         if cj is None:
             print(f"calibration_honest[{key}]: MISSING")

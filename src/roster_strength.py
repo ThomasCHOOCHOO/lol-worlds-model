@@ -57,7 +57,7 @@ import joblib
 import pandas as pd
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW_DIR = os.path.join(BASE, "data", "raw")
+RAW_DIR = os.environ.get("LOL_RAW_DIR") or os.path.join(BASE, "data", "raw")
 MODEL_DIR = os.path.join(BASE, "model")
 
 ELO_INIT = 1500.0

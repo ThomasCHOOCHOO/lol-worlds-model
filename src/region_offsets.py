@@ -44,7 +44,7 @@ import numpy as np
 import pandas as pd
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RAW_DIR = os.path.join(BASE, "data", "raw")
+RAW_DIR = os.environ.get("LOL_RAW_DIR") or os.path.join(BASE, "data", "raw")
 PROC_DIR = os.path.join(BASE, "data", "processed")
 MODEL_DIR = os.path.join(BASE, "model")
 OFFSETS_PATH = os.path.join(MODEL_DIR, "region_offsets.json")

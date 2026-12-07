@@ -38,10 +38,8 @@ table, backtests, and limitations: [`reports/backtest.md`](reports/backtest.md).
 ## Setup (Windows PowerShell)
 
 ```powershell
-cd C:\path\to\lol-worlds-model
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+cd C:\Users\thoma\lol-worlds-model
+py -3.13 -m pip install -r requirements.txt
 ```
 
 macOS/Linux:
@@ -118,18 +116,30 @@ python src/predict.py --schedule data/worlds2026_schedule_example.csv
 Team tags are case-insensitive: `T1 BLG GEN HLE DK AL TES IG G2 MKOI KC TL TLAW
 LYON C9 TSW CFO MVK LOS FUR` etc. — see `python src/predict.py --list-teams`.
 
-## Refreshing during Worlds
-
-As Worlds games are played, update the snapshots so Elo/form/champion-power
-reflect tournament form:
+## Updating the model: one command
 
 ```powershell
-# re-download the 2026 CSV (Oracle's Elixir updates daily), then:
-python src/build_features.py
-python src/train.py
+cd C:\Users\thoma\lol-worlds-model
+py -3.13 src\pipeline.py --to-app
 ```
 
-(Or append Worlds games to `data/raw/2026.csv` manually — same schema.)
+`src/pipeline.py` pulls the Oracle's Elixir 2026 CSV, rebuilds features in a
+scratch copy (`data/work/`), runs the shipping gate (shipped coefficients vs a
+retrain on the newest data, log-loss gain >= 0.002 with the 95% CI above 0),
+exports new ratings into `model/phone_artifacts.json` with the shipped
+coefficients unchanged, checks the CLI and the app's math agree, and copies the
+file into `..\lol-predictor-app\src\data\`. It never changes coefficients
+unless the gate passes AND you add `--promote-model`. Report:
+`reports/pipeline_last_run.md`.
+
+- Drive "quota exceeded": download the CSV in your browser, then
+  `py -3.13 src\pipeline.py --csv "$HOME\Downloads\<file>.csv" --to-app`.
+- `--dry-run` builds and gates without touching `model/`.
+
+`model/phone_artifacts.json` is the single source of truth: the CLI
+(`src/predict.py`) loads its coefficients from it, so CLI and app always agree.
+There is no `model.joblib` in git any more (`train.py` still writes one for
+research scripts).
 
 ## Project layout
 
@@ -140,6 +150,8 @@ lol-worlds-model/
 │   ├── download_data.py   # fetch Oracle's Elixir CSVs → data/raw/
 │   ├── build_features.py  # walk-forward features → data/processed/features.csv
 │   ├── train.py           # tune, compare, calibrate, backtest → model/
+│   ├── pipeline.py        # one command: pull, build, gate, export, app copy
+│   ├── shipped_model.py   # loads coefficients from phone_artifacts.json
 │   ├── predict.py         # CLI: pre-draft, draft-adjusted, batch
 │   └── model_utils.py     # shared calibrated-model wrapper
 ├── data/
@@ -147,7 +159,7 @@ lol-worlds-model/
 │   ├── processed/         # features.csv
 │   └── worlds2026_schedule_example.csv
 ├── model/
-│   ├── model.joblib      # calibrated models + scalers
+│   ├── phone_artifacts.json # THE shipped model (app + CLI read it)
 │   ├── snapshots.joblib  # Elo / form / champ-power / comfort as of latest game
 │   └── metrics.json      # all evaluation numbers
 ├── reports/
