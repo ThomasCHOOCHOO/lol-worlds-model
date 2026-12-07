@@ -1,0 +1,1211 @@
+{
+ "design": {
+  "K": 24.0,
+  "boundary": "2024->2025",
+  "gate": "diff > 0.002 AND 95% CI excludes 0",
+  "primary_window": "both teams within first 10 games of 2025",
+  "prior": "starting Elo = (1-w)*regressed team Elo + w*player aggregate at first 2025 game (actual lineup, no full-year roster use)",
+  "w_grid": [
+   0.0,
+   0.25,
+   0.5,
+   0.75,
+   1.0
+  ]
+ },
+ "turnover_split": {
+  "high_turnover_either": {
+   "ci_cal": [
+    0.0026338073451374526,
+    0.018391467294966293
+   ],
+   "ci_raw": [
+    0.0030081714607043245,
+    0.016853463045182458
+   ],
+   "diff_cal": 0.01035513987202772,
+   "diff_raw": 0.009816087431365984,
+   "ll_cal_w": 0.6700015504096563,
+   "ll_cal_w0": 0.6803566902816842,
+   "ll_raw_w": 0.6681760474144604,
+   "ll_raw_w0": 0.6779921348458263,
+   "n": 433,
+   "w": 0.5
+  },
+  "low_turnover_both": {
+   "ci_cal": [
+    0.002070828760328464,
+    0.011795627135723576
+   ],
+   "ci_raw": [
+    0.0017373711519306511,
+    0.00910307849834211
+   ],
+   "diff_cal": 0.006830596716394768,
+   "diff_raw": 0.005377684553137378,
+   "ll_cal_w": 0.6443880027477593,
+   "ll_cal_w0": 0.6512185994641542,
+   "ll_raw_w": 0.6450980529463294,
+   "ll_raw_w0": 0.6504757374994669,
+   "n": 1107,
+   "w": 0.5
+  }
+ },
+ "validation": {
+  "caveat": "model fit window (through 2026-07-01) covers the test year, so absolute log-loss is in-sample for the model; paired diffs vs w=0 are the valid quantity.",
+  "max_pf_vs_features_elo_diff": 5.684341886080802e-14,
+  "model": "shipped model.joblib model_nodraft (LR coef [0.5694, 0.2598, 0.0128] on [elo_diff_adj, eg_gold_diff, blue_edge], scaler_nodraft, isotonic cal; fit_end 2026-07-01, cal_end 2026-10-01)",
+  "n_2025_games": 10044,
+  "n_high_turnover_teams": 65,
+  "n_teams_2025": 444,
+  "roster_strength_comparator": "skipped: delta_2026 uses full-year 2026 rosters (leakage); a clean version would need re-deriving adjustments from first-game lineups, a different formula/test.",
+  "turnover": {
+   "100 Thieves": 0.0,
+   "1TAP Dino": 0.0,
+   "3BL Esports": 0.0,
+   "5M Esports": 0.0,
+   "7REX": 0.0,
+   "A One Man Army": 0.0,
+   "A One Man Army Prime": 0.0,
+   "A One Man Army Prime Academy": 0.0,
+   "AKA HERO": 0.0,
+   "AaB Esport": 0.0,
+   "Actions Per Minute": 0.0,
+   "All for One Gaming": 0.2,
+   "Alpha7 Esports": 0.0,
+   "Andromeda Gaming": 0.0,
+   "Ankora Gaming": 0.0,
+   "Anonymo Esports": 0.0,
+   "Anubis Gaming": 0.0,
+   "Anyone's Legend": 0.2,
+   "Anyone's Legend.Young": 0.4,
+   "Apex Mission Impossible": 0.2,
+   "Apex Predator": 0.0,
+   "Aurora": 0.2,
+   "Austrian Force willhaben": 0.4,
+   "Axolotl": 0.0,
+   "B2U": 0.0,
+   "BAAM Esports": 0.4,
+   "BBL Dark Passage": 0.0,
+   "BERZLOY": 0.0,
+   "BK ROG Esports": 0.4,
+   "BNK FEARX": 0.0,
+   "BNK FEARX Academy": 0.0,
+   "BNK FEARX Youth": 0.0,
+   "BRUTE": 0.2,
+   "BWE Esports": 0.0,
+   "Back2TheGame": 0.2,
+   "Bamboo Juice": 0.0,
+   "Barcz\u0105ca Esports by Yumisu": 0.0,
+   "Bar\u00e7a eSports": 0.2,
+   "Bastu Five": 0.0,
+   "BeFive": 0.2,
+   "Berimbados": 0.0,
+   "Berlin International Gaming": 0.4,
+   "Be\u015fikta\u015f Esports": 0.2,
+   "Bilibili Gaming": 0.0,
+   "Bilibili Gaming Junior": 0.2,
+   "Bitfix RG": 0.4,
+   "Black Dog": 0.0,
+   "Black Lion": 0.0,
+   "BloomStorm": 0.0,
+   "Blue Otter": 0.0,
+   "BoostGate Esports": 0.0,
+   "BraVeLY": 0.0,
+   "Brod n Friends": 0.2,
+   "Bulldog Esports": 0.0,
+   "Burning Core Toyama": 0.2,
+   "Bushido Wildcats": 0.0,
+   "CCG Esports": 0.0,
+   "CGN Esports": 0.0,
+   "CITA Kaizen": 0.0,
+   "CNG Royal": 0.0,
+   "CORE 128": 0.0,
+   "CTBC Flying Oyster": 0.2,
+   "CTBC Flying Oyster Academy": 0.2,
+   "Caldya Esport": 0.0,
+   "Chiefs Esports Club": 0.0,
+   "Citadel Gaming": 0.0,
+   "Cloud9": 0.2,
+   "Colossal Gaming": 0.0,
+   "Connect Arena Esports": 0.0,
+   "Contrata Logo Meu Time": 0.0,
+   "Conviction": 0.0,
+   "Corinthians Esports": 0.0,
+   "Crusaders": 0.0,
+   "Crvena zvezda Esports": 0.2,
+   "Cupid Esports": 0.0,
+   "Cusprills": 0.0,
+   "DCT eSports": 0.0,
+   "DKB XPERION NXT": 0.2,
+   "DMG Esports": 0.0,
+   "DN SOOPers": 0.0,
+   "DN SOOPers Academy": 0.4,
+   "DN SOOPers Challengers": 0.2,
+   "DOCISK": 0.0,
+   "Dark Roses": 0.0,
+   "DarkZero Dragonsteel": 0.0,
+   "Deep Cross Gaming": 0.2,
+   "Delta Syndicate": 0.0,
+   "Deltan Gaming": 0.0,
+   "DetonatioN FocusMe": 0.2,
+   "DetonatioN FocusMe Academy": 0.2,
+   "Dignitas": 0.0,
+   "Disguised": 0.4,
+   "Diver (Portuguese Team)": 0.0,
+   "Divernex": 0.0,
+   "Diversion Gaming": 0.4,
+   "Dopamina E-Sport": 0.0,
+   "Dorado Gaming": 0.0,
+   "Dplus Kia": 0.0,
+   "Dplus Kia Academy": 0.4,
+   "Dplus Kia Challengers": 0.2,
+   "Dragons Esports": 0.0,
+   "Dream Makers": 0.0,
+   "Dream in 24": 0.0,
+   "Dung Dynasty": 0.0,
+   "Dynamo Eclot": 0.0,
+   "Dynamo Eclot Talents": 0.0,
+   "E WIE EINFACH E-SPORTS": 0.2,
+   "EDG Youth Team": 0.0,
+   "EDward Gaming": 0.0,
+   "EKO Esports": 0.0,
+   "EXILE esports": 0.4,
+   "Eintracht Frankfurt": 0.2,
+   "Eintracht Spandau": 0.4,
+   "Entropiq": 0.2,
+   "Epic Avalanche": 0.2,
+   "Esprit Sh\u014dnen": 0.2,
+   "Estral Esports": 0.4,
+   "Eternal Fire": 0.0,
+   "Ethereal Enigmas": 0.0,
+   "Evil genius": 0.0,
+   "Evolve eSports": 0.0,
+   "FN Esports": 0.0,
+   "FRK": 0.0,
+   "FURIA": 0.0,
+   "FUSION (Latin American Team)": 0.0,
+   "Falke Esports": 0.4,
+   "Fantastic Esports": 0.0,
+   "Farenvehn": 0.0,
+   "FlameHard": 0.4,
+   "Flamengo MDL": 0.2,
+   "Fluxo W7M": 0.0,
+   "FlyQuest": 0.0,
+   "Fnatic": 0.0,
+   "Fog Esports": 0.4,
+   "Footprint Gaming": 0.0,
+   "For The Win Esports": 0.0,
+   "Forsaken": 0.2,
+   "Fortress Esports": 0.0,
+   "Fox Gaming": 0.0,
+   "Fractious eSports": 0.0,
+   "Frank Esports": 0.2,
+   "Fuego": 0.2,
+   "Fukuoka SoftBank HAWKS gaming": 0.2,
+   "FunPlus Phoenix": 0.0,
+   "G2 Esports": 0.2,
+   "G2 Hel": 0.0,
+   "GAM Esports": 0.0,
+   "GIANTX iTero": 0.0,
+   "GLORE": 0.0,
+   "GMBLERS Esports": 0.4,
+   "GOAL": 0.0,
+   "GTZ Esports": 0.0,
+   "Galions": 0.0,
+   "GameWard": 0.4,
+   "Gamespace Mediterranean College Esports": 0.0,
+   "Gaming Barcelona": 0.0,
+   "Geekay Esports": 0.2,
+   "Gen.G": 0.0,
+   "Gen.G Global Academy": 0.2,
+   "Gen.G Scholars": 0.4,
+   "GenZ Gaming": 0.0,
+   "Gentle Mates": 0.4,
+   "Gera\u00e7\u00e3o Estrutura": 0.4,
+   "GiantX": 0.0,
+   "GnG Amazigh": 0.0,
+   "Golden Lions": 0.0,
+   "Green Dolphin Gaming": 0.4,
+   "Ground Zero Gaming": 0.2,
+   "Grow uP eSports": 0.0,
+   "Guasones": 0.0,
+   "Guinea Pink": 0.0,
+   "Gwenchana": 0.0,
+   "HANJIN BRION": 0.0,
+   "HANJIN BRION Academy": 0.4,
+   "HANJIN BRION Challengers": 0.2,
+   "HELL PIGS": 0.0,
+   "HST": 0.0,
+   "HUTECH CHICKEN": 0.0,
+   "Hands": 0.0,
+   "Hannover Esports e.V.": 0.0,
+   "Hanoi Rookies Esports": 0.0,
+   "Hanwha Life Esports": 0.0,
+   "Hanwha Life Esports Academy": 0.2,
+   "Hanwha Life Esports Challengers": 0.0,
+   "Howl Esports": 0.0,
+   "Human Apex Predator": 0.0,
+   "Hungkuang Falcon (\u5f18\u5149\u7375\u9df9)": 0.2,
+   "Hurricane of Feathers": 0.0,
+   "Hyper Vortex Esports": 0.0,
+   "Ici Japon Corp. Esport": 0.4,
+   "Icon Esports": 0.0,
+   "Inferno Esports": 0.0,
+   "Inside Games": 0.0,
+   "Invictus Gaming": 0.0,
+   "Isurus": 0.4,
+   "Isurus Estral": 0.0,
+   "IziDream": 0.4,
+   "JD Gaming": 0.2,
+   "JY Gaming": 0.0,
+   "Japan (National Team)": 0.0,
+   "Joblife": 0.4,
+   "Jolly Rogers": 0.0,
+   "J\u00f6rmungang": 0.0,
+   "KAOS e-sport": 0.0,
+   "KIA.eSuba Academy": 0.4,
+   "KT Rolster": 0.0,
+   "KT Rolster Academy": 0.2,
+   "KT Rolster Challengers": 0.2,
+   "KaBuM! Ilha das Lendas": 0.0,
+   "Kaeru Gyuangu": 0.0,
+   "Karam El Sham": 0.0,
+   "Kareha Children": 0.0,
+   "Karmine Corp": 0.2,
+   "Karmine Corp Blue": 0.0,
+   "Karmine Corp Blue Stars": 0.0,
+   "Kaufland Hangry Knights": 0.4,
+   "Kawaii Kiwis": 0.0,
+   "Keypulse Esports": 0.2,
+   "Kiedy\u015b Mia\u0142em Fun": 0.0,
+   "Kiwoom DRX": 0.0,
+   "Kiwoom DRX Academy": 0.4,
+   "Kiwoom DRX Challengers": 0.2,
+   "KrabbelGruppeAlpha": 0.0,
+   "Kyo eSports": 0.0,
+   "LEGACY5": 0.0,
+   "LGD Gaming": 0.4,
+   "LGD Gaming Young Team": 0.4,
+   "LNG Academy": 0.2,
+   "LNG Esports": 0.0,
+   "LODIS": 0.4,
+   "LOUD": 0.2,
+   "LUA Gaming": 0.4,
+   "LYON": 0.0,
+   "LYON Academy": 0.0,
+   "Lechuga Gaming": 0.0,
+   "Lenovo Legion Honv\u00e9d": 0.0,
+   "Leviatan": 0.4,
+   "Le\u00f5es Porto Salvo Esports": 0.4,
+   "Ligre Gaming": 0.0,
+   "Lille Esport": 0.2,
+   "LittleSans": 0.0,
+   "Los Ratones": 0.0,
+   "Lotus": 0.0,
+   "Luminosity Gaming": 0.0,
+   "Lund Esports Organization": 0.0,
+   "Lundqvist Lightside": 0.0,
+   "Lupus Esports": 0.0,
+   "L\u00d8S": 0.2,
+   "MGN Vikings Academy": 0.0,
+   "MGN Vikings Esports": 0.0,
+   "MY STAR": 0.0,
+   "Macko Esports": 0.2,
+   "Magaza Esports": 0.0,
+   "Malvinas Gaming": 0.2,
+   "Maze Gaming": 0.0,
+   "Meavedron": 0.0,
+   "Melilla Titans": 0.4,
+   "Mental Over Tempo": 0.0,
+   "Metin2 Enjoyers": 0.0,
+   "Mighty Eagles": 0.0,
+   "Mila Gaming": 0.0,
+   "Misa Esports": 0.0,
+   "Monta Club": 0.0,
+   "Movistar KOI": 0.4,
+   "Movistar KOI F\u00e9nix": 0.0,
+   "Myth Esports": 0.0,
+   "M\u00fcnster Esports - Golden Goats": 0.0,
+   "NEO ZEPHYR": 0.0,
+   "NGU eSports": 0.0,
+   "NORD Esports": 0.0,
+   "NORTHS FURY": 0.0,
+   "Natus Vincere": 0.0,
+   "Near Airport": 0.0,
+   "Never Give Up": 0.0,
+   "NextGeneration Esports": 0.0,
+   "Nice Try": 0.0,
+   "Night Cap": 0.0,
+   "Nightbirds": 0.0,
+   "Nigma Galaxy": 0.4,
+   "Ninjas in Pyjamas": 0.2,
+   "No Barry Berry": 0.0,
+   "Nocturne Gale": 0.0,
+   "Nongshim Esports Academy": 0.0,
+   "Nongshim RedForce": 0.2,
+   "Nongshim RedForce Academy": 0.2,
+   "ODD Esports": 0.0,
+   "Odivelas Sports Club": 0.0,
+   "Oh My God": 0.0,
+   "Oh My God Academy": 0.0,
+   "Once Upon A Team": 0.0,
+   "One More Esports": 0.0,
+   "Orze\u0142 Barcz\u0105ca Esports": 0.0,
+   "Otter Side": 0.0,
+   "Oxygen Gaming": 0.2,
+   "PRINCIPALITY": 0.2,
+   "PSG Talon": 0.2,
+   "PSG Talon Academy": 0.4,
+   "PaiDA Miwan Bao": 0.0,
+   "Papara SuperMassive": 0.0,
+   "Papo Secos": 0.0,
+   "Paputs Gaming": 0.0,
+   "Partizan Esports": 0.0,
+   "Partizan Sangal": 0.0,
+   "Permitta eSports": 0.0,
+   "Priority": 0.0,
+   "Project Conquerors": 0.0,
+   "Pulse Star": 0.4,
+   "P\u00caEK Gaming": 0.2,
+   "QT DIG\u221e": 0.2,
+   "RATZ": 0.0,
+   "RAYN Clocks": 0.0,
+   "RED Academy": 0.0,
+   "RED Canids": 0.0,
+   "REDPack Esports": 0.0,
+   "REJECT": 0.0,
+   "ROSSMANN Centaurs": 0.2,
+   "Radical Pop Gaming": 0.0,
+   "Rage Bait e-Sports": 0.0,
+   "Ramboot Club": 0.0,
+   "Rich Gang": 0.2,
+   "Rise Gaming": 0.2,
+   "Rogue": 0.2,
+   "Royal Never Give Up": 0.0,
+   "Ruddy Corporation": 0.2,
+   "SDM Tigres": 0.0,
+   "SINS Esports": 0.4,
+   "SK Gaming": 0.2,
+   "SK Gaming Avarosa": 0.0,
+   "SN CyberCore Esports": 0.0,
+   "SPIKE Syndicate": 0.0,
+   "Saigon Secret": 0.0,
+   "Saving OCE": 0.0,
+   "Senshi eSports": 0.4,
+   "Seven Dark": 0.4,
+   "Shopify Rebellion": 0.4,
+   "Sicar Esports": 0.0,
+   "Silent Storm Esports": 0.0,
+   "Skillcamp": 0.0,
+   "Solary": 0.2,
+   "Soul's Heart Esport": 0.0,
+   "Spirit Quartz Gaming": 0.0,
+   "Sponge Gaming": 0.0,
+   "Sportia Khore": 0.0,
+   "Stellae Gaming": 0.0,
+   "StormMedia Fajnie Mie\u0107 Sk\u0142ad": 0.0,
+   "Str1ve eSports": 0.0,
+   "Supernova": 0.4,
+   "T1": 0.0,
+   "T1 Esports Academy": 0.4,
+   "T1 Esports Academy Rookies": 0.2,
+   "Tan'i eSports CZ": 0.0,
+   "Team BDS": 0.2,
+   "Team BDS Academy": 0.4,
+   "Team Blaze 1": 0.0,
+   "Team Evermeet": 0.0,
+   "Team Flash": 0.0,
+   "Team Heretics": 0.4,
+   "Team Heretics Academy": 0.4,
+   "Team High Ground": 0.0,
+   "Team Insidious": 0.2,
+   "Team Liquid": 0.0,
+   "Team Meliora": 0.0,
+   "Team Mentality": 0.2,
+   "Team Phantasma": 0.2,
+   "Team Refuse": 0.0,
+   "Team Revolta": 0.0,
+   "Team Secret Whales": 0.0,
+   "Team Tockers": 0.0,
+   "Team UNiTY": 0.4,
+   "Team Valiant": 0.0,
+   "Team Vitality": 0.4,
+   "Team WE": 0.4,
+   "Team WE Academy": 0.2,
+   "TeamOrangeGaming": 0.4,
+   "TeamOrangeGaming Academy": 0.0,
+   "Temper & Friends": 0.0,
+   "The Forbidden Five": 0.0,
+   "The ParadOx Invaders": 0.2,
+   "The Secret Club": 0.0,
+   "ThunderTalk Gaming": 0.0,
+   "ThunderTalk Gaming Young": 0.4,
+   "Tigers eSports": 0.0,
+   "Top Esports": 0.2,
+   "Top Esports Challenger": 0.2,
+   "UCAM Esports": 0.2,
+   "ULF Esports": 0.0,
+   "Ultra Prime": 0.4,
+   "Underworld Esports": 0.0,
+   "Unicorns of Love Sexy Edition": 0.4,
+   "Universae Instituto FP": 0.0,
+   "V3 Esports": 0.4,
+   "VARREL YOUTH": 0.0,
+   "VININE": 0.0,
+   "Vancouver Impact": 0.0,
+   "VeLocitY (Japanese Team)": 0.0,
+   "VelbeliKaizokudan": 0.0,
+   "Veni Vidi Vici": 0.0,
+   "Venomcrest Esports": 0.0,
+   "Venomcrest Serpents": 0.0,
+   "Venus Gaming": 0.0,
+   "Verdant": 0.0,
+   "VfB eSports": 0.4,
+   "Vietnam (National Team)": 0.4,
+   "Vitality.Bee": 0.4,
+   "Vivo Keyd Stars": 0.2,
+   "Vivo Keyd Stars Academy": 0.2,
+   "Void Requiem": 0.0,
+   "Vortex (Japanese Team)": 0.0,
+   "WAP Esports": 0.0,
+   "WLGaming Esports": 0.0,
+   "We Can Win": 0.0,
+   "Weibo Gaming": 0.0,
+   "Weibo Gaming Youth Team": 0.0,
+   "West Point Esports": 0.0,
+   "White Dragons": 0.2,
+   "Winthrop University": 0.0,
+   "XV eSports": 0.4,
+   "Xibalb\u00e1 Esports": 0.0,
+   "Yang Yang Gaming": 0.0,
+   "ZETA": 0.0,
+   "ZGDX Gaming": 0.0,
+   "ZSM": 0.0,
+   "Zena Esports": 0.0,
+   "ZennIT": 0.2,
+   "Zenshi Gaming": 0.0,
+   "Zer0 Trein0": 0.0,
+   "Zerance": 0.2,
+   "Zero Tenacity": 0.2,
+   "ZeroZone Gaming": 0.4,
+   "Zerolag Esports": 0.0,
+   "Zeu5 Esports": 0.0,
+   "aNc Legends": 0.0,
+   "devils.one inStreamly": 0.2,
+   "e-Champ Gaming": 0.0,
+   "eQuizers": 0.0,
+   "eSports Cologne e.V.": 0.4,
+   "eSuba": 0.0,
+   "htp eSport Akademie Hannover": 0.0,
+   "inf": 0.0,
+   "mCon esports": 0.0,
+   "paiN Gaming": 0.0,
+   "regnum4games": 0.4,
+   "wangting": 0.0,
+   "\u03a3\u03a4\u0395\u039d\u0391\u03a7\u03a9\u03a1\u0395\u039c\u0395\u039d\u039f\u0399": 0.0
+  },
+  "w0_reproduces_replay_team_elo": true
+ },
+ "windows": {
+  "all_2025": {
+   "minors": {
+    "0.0": {
+     "acc_cal": 0.6308108108108108,
+     "acc_raw": 0.6358108108108108,
+     "ll_cal": 0.6406834117080177,
+     "ll_raw": 0.6398138705722041,
+     "n": 7400
+    },
+    "0.25": {
+     "acc_cal": 0.6348648648648648,
+     "acc_raw": 0.6377027027027027,
+     "ci_cal": [
+      0.001454104987524672,
+      0.00310911266952629
+     ],
+     "ci_raw": [
+      0.0011171449376145266,
+      0.0020944353062005865
+     ],
+     "diff_cal_vs_w0": 0.002281104896094936,
+     "diff_raw_vs_w0": 0.0016064499532847877,
+     "ll_cal": 0.6384023068119228,
+     "ll_raw": 0.6382074206189193,
+     "n": 7400
+    },
+    "0.5": {
+     "acc_cal": 0.6389189189189189,
+     "acc_raw": 0.6383783783783784,
+     "ci_cal": [
+      0.0016615154521424308,
+      0.004204865786891806
+     ],
+     "ci_raw": [
+      0.0018048782205096205,
+      0.003740245254495075
+     ],
+     "diff_cal_vs_w0": 0.002935789567308756,
+     "diff_raw_vs_w0": 0.0027721055372095784,
+     "ll_cal": 0.6377476221407088,
+     "ll_raw": 0.6370417650349945,
+     "n": 7400
+    },
+    "0.75": {
+     "acc_cal": 0.6382432432432432,
+     "acc_raw": 0.6394594594594595,
+     "ci_cal": [
+      0.0015445923736688366,
+      0.004924950228451209
+     ],
+     "ci_raw": [
+      0.0020478371255908344,
+      0.0049731575185157995
+     ],
+     "diff_cal_vs_w0": 0.0032181463297762313,
+     "diff_raw_vs_w0": 0.0035000843312855416,
+     "ll_cal": 0.6374652653782413,
+     "ll_raw": 0.6363137862409186,
+     "n": 7400
+    },
+    "1.0": {
+     "acc_cal": 0.6370270270270271,
+     "acc_raw": 0.6389189189189189,
+     "ci_cal": [
+      0.0008321061455761923,
+      0.005057003877109193
+     ],
+     "ci_raw": [
+      0.0019000552241316942,
+      0.005734913370886657
+     ],
+     "diff_cal_vs_w0": 0.002937807279934243,
+     "diff_raw_vs_w0": 0.0037896668026052875,
+     "ll_cal": 0.6377456044280834,
+     "ll_raw": 0.6360242037695989,
+     "n": 7400
+    }
+   },
+   "overall": {
+    "0.0": {
+     "acc_cal": 0.6343090402230187,
+     "acc_raw": 0.6377937076861808,
+     "ll_cal": 0.6379184488644353,
+     "ll_raw": 0.6375026228054306,
+     "n": 10044
+    },
+    "0.25": {
+     "acc_cal": 0.6366985264834727,
+     "acc_raw": 0.6394862604540024,
+     "ci_cal": [
+      0.0007481772362011044,
+      0.0020824496905796617
+     ],
+     "ci_raw": [
+      0.0007762635133458309,
+      0.001569545754536689
+     ],
+     "diff_cal_vs_w0": 0.0014068122857136152,
+     "diff_raw_vs_w0": 0.0011725256427389343,
+     "ll_cal": 0.6365116365787216,
+     "ll_raw": 0.6363300971626916,
+     "n": 10044
+    },
+    "0.5": {
+     "acc_cal": 0.6388888888888888,
+     "acc_raw": 0.6402827558741537,
+     "ci_cal": [
+      0.00055036650028946,
+      0.0026118813942604064
+     ],
+     "ci_raw": [
+      0.001191561113094841,
+      0.0027393064840992363
+     ],
+     "diff_cal_vs_w0": 0.001570177030320978,
+     "diff_raw_vs_w0": 0.0019614680178681046,
+     "ll_cal": 0.6363482718341142,
+     "ll_raw": 0.6355411547875625,
+     "n": 10044
+    },
+    "0.75": {
+     "acc_cal": 0.6388888888888888,
+     "acc_raw": 0.6404818797291916,
+     "ci_cal": [
+      0.0004263865406291288,
+      0.003153657190224759
+     ],
+     "ci_raw": [
+      0.0012251711084195485,
+      0.00352269237054685
+     ],
+     "diff_cal_vs_w0": 0.001772838694875975,
+     "diff_raw_vs_w0": 0.002369308041318518,
+     "ll_cal": 0.6361456101695593,
+     "ll_raw": 0.6351333147641121,
+     "n": 10044
+    },
+    "1.0": {
+     "acc_cal": 0.6368976503385105,
+     "acc_raw": 0.639984070091597,
+     "ci_cal": [
+      -0.0004019083597144325,
+      0.0030132328793873865
+     ],
+     "ci_raw": [
+      0.0008540553793752511,
+      0.003931463090843548
+     ],
+     "diff_cal_vs_w0": 0.0013063100831957565,
+     "diff_raw_vs_w0": 0.0023954347439730317,
+     "ll_cal": 0.6366121387812396,
+     "ll_raw": 0.6351071880614576,
+     "n": 10044
+    }
+   },
+   "tier1_intl": {
+    "0.0": {
+     "acc_cal": 0.6440998487140696,
+     "acc_raw": 0.6433434190620272,
+     "ll_cal": 0.6301798993022155,
+     "ll_raw": 0.6310339263326152,
+     "n": 2644
+    },
+    "0.25": {
+     "acc_cal": 0.6418305597579426,
+     "acc_raw": 0.6444780635400907,
+     "ci_cal": [
+      -0.0020219943167644684,
+      -7.080538196880675e-05
+     ],
+     "ci_raw": [
+      -0.0006203953648262703,
+      0.0005464889553648127
+     ],
+     "diff_cal_vs_w0": -0.0010401488779859958,
+     "diff_raw_vs_w0": -4.1937253645072985e-05,
+     "ll_cal": 0.6312200481802015,
+     "ll_raw": 0.6310758635862603,
+     "n": 2644
+    },
+    "0.5": {
+     "acc_cal": 0.6388048411497731,
+     "acc_raw": 0.6456127080181543,
+     "ci_cal": [
+      -0.0037624390928752177,
+      -0.0007476487864716042
+     ],
+     "ci_raw": [
+      -0.0014621477653115982,
+      0.0008662773097845326
+     ],
+     "diff_cal_vs_w0": -0.002251885289538916,
+     "diff_raw_vs_w0": -0.0003073359318773201,
+     "ll_cal": 0.6324317845917543,
+     "ll_raw": 0.6313412622644925,
+     "n": 2644
+    },
+    "0.75": {
+     "acc_cal": 0.640695915279879,
+     "acc_raw": 0.6433434190620272,
+     "ci_cal": [
+      -0.004361790890508592,
+      -0.00011703484197499639
+     ],
+     "ci_raw": [
+      -0.0025165304941386505,
+      0.0009554560169929416
+     ],
+     "diff_cal_vs_w0": -0.0022722734451625657,
+     "diff_raw_vs_w0": -0.000795497006244257,
+     "ll_cal": 0.6324521727473781,
+     "ll_raw": 0.6318294233388594,
+     "n": 2644
+    },
+    "1.0": {
+     "acc_cal": 0.636535552193646,
+     "acc_raw": 0.642965204236006,
+     "ci_cal": [
+      -0.005901245632937995,
+      -0.0005703546906693537
+     ],
+     "ci_raw": [
+      -0.0038315666097794433,
+      0.0008477248381047975
+     ],
+     "diff_cal_vs_w0": -0.003259907487101067,
+     "diff_raw_vs_w0": -0.0015067275986437195,
+     "ll_cal": 0.6334398067893164,
+     "ll_raw": 0.632540653931259,
+     "n": 2644
+    }
+   }
+  },
+  "first10_both": {
+   "minors": {
+    "0.0": {
+     "acc_cal": 0.6001589825119237,
+     "acc_raw": 0.6001589825119237,
+     "ll_cal": 0.6646198570283989,
+     "ll_raw": 0.6633800504812284,
+     "n": 1258
+    },
+    "0.25": {
+     "acc_cal": 0.6073131955484896,
+     "acc_raw": 0.604133545310016,
+     "ci_cal": [
+      0.0038319425267520496,
+      0.010150438332494674
+     ],
+     "ci_raw": [
+      0.003251391474364831,
+      0.007033135429761034
+     ],
+     "diff_cal_vs_w0": 0.006881021369699893,
+     "diff_raw_vs_w0": 0.005113054359017766,
+     "ll_cal": 0.657738835658699,
+     "ll_raw": 0.6582669961222106,
+     "n": 1258
+    },
+    "0.5": {
+     "acc_cal": 0.6192368839427663,
+     "acc_raw": 0.6104928457869634,
+     "ci_cal": [
+      0.007357506683582581,
+      0.01682610340755809
+     ],
+     "ci_raw": [
+      0.0054353891385553865,
+      0.01293669322180615
+     ],
+     "diff_cal_vs_w0": 0.0120027334542418,
+     "diff_raw_vs_w0": 0.00917537537958404,
+     "ll_cal": 0.652617123574157,
+     "ll_raw": 0.6542046751016444,
+     "n": 1258
+    },
+    "0.75": {
+     "acc_cal": 0.6248012718600954,
+     "acc_raw": 0.6160572337042926,
+     "ci_cal": [
+      0.006948669428341779,
+      0.01931748737444316
+     ],
+     "ci_raw": [
+      0.006787054759123755,
+      0.017830895899805303
+     ],
+     "diff_cal_vs_w0": 0.013145501608556445,
+     "diff_raw_vs_w0": 0.012180005786501866,
+     "ll_cal": 0.6514743554198423,
+     "ll_raw": 0.6512000446947266,
+     "n": 1258
+    },
+    "1.0": {
+     "acc_cal": 0.624006359300477,
+     "acc_raw": 0.6200317965023847,
+     "ci_cal": [
+      0.007107363870874535,
+      0.02309711543911695
+     ],
+     "ci_raw": [
+      0.006944857612244691,
+      0.021453570306555276
+     ],
+     "diff_cal_vs_w0": 0.014936228080047236,
+     "diff_raw_vs_w0": 0.014122696379722407,
+     "ll_cal": 0.6496836289483516,
+     "ll_raw": 0.649257354101506,
+     "n": 1258
+    }
+   },
+   "overall": {
+    "0.0": {
+     "acc_cal": 0.6038961038961039,
+     "acc_raw": 0.6077922077922078,
+     "ll_cal": 0.6594113224018102,
+     "ll_raw": 0.6582124907793199,
+     "n": 1540
+    },
+    "0.25": {
+     "acc_cal": 0.6084415584415584,
+     "acc_raw": 0.6090909090909091,
+     "ci_cal": [
+      0.0023223884477896425,
+      0.007779444565589027
+     ],
+     "ci_raw": [
+      0.0021740739051400683,
+      0.005541380531270648
+     ],
+     "diff_cal_vs_w0": 0.004932990016858819,
+     "diff_raw_vs_w0": 0.003823215048268473,
+     "ll_cal": 0.6544783323849515,
+     "ll_raw": 0.6543892757310514,
+     "n": 1540
+    },
+    "0.5": {
+     "acc_cal": 0.6162337662337662,
+     "acc_raw": 0.612987012987013,
+     "ci_cal": [
+      0.003758508066126107,
+      0.012038567347192643
+     ],
+     "ci_raw": [
+      0.003352532670216019,
+      0.009941688162057732
+     ],
+     "diff_cal_vs_w0": 0.00782158839586819,
+     "diff_raw_vs_w0": 0.006625625102665292,
+     "ll_cal": 0.6515897340059421,
+     "ll_raw": 0.6515868656766546,
+     "n": 1540
+    },
+    "0.75": {
+     "acc_cal": 0.6214285714285714,
+     "acc_raw": 0.611038961038961,
+     "ci_cal": [
+      0.0029528931464379194,
+      0.013716908189099195
+     ],
+     "ci_raw": [
+      0.003493021875917832,
+      0.013330503516126734
+     ],
+     "diff_cal_vs_w0": 0.008276702429231163,
+     "diff_raw_vs_w0": 0.008398746149237881,
+     "ll_cal": 0.6511346199725792,
+     "ll_raw": 0.649813744630082,
+     "n": 1540
+    },
+    "1.0": {
+     "acc_cal": 0.6149350649350649,
+     "acc_raw": 0.6097402597402597,
+     "ci_cal": [
+      0.0012536569447174288,
+      0.015195042990028372
+     ],
+     "ci_raw": [
+      0.0026193224354577704,
+      0.01561102684888385
+     ],
+     "diff_cal_vs_w0": 0.00817951979455921,
+     "diff_raw_vs_w0": 0.009136328164092822,
+     "ll_cal": 0.6512318026072511,
+     "ll_raw": 0.649076162615227,
+     "n": 1540
+    }
+   },
+   "tier1_intl": {
+    "0.0": {
+     "acc_cal": 0.6205673758865248,
+     "acc_raw": 0.6418439716312057,
+     "ll_cal": 0.6361760863725607,
+     "ll_raw": 0.6351600435984655,
+     "n": 282
+    },
+    "0.25": {
+     "acc_cal": 0.6134751773049646,
+     "acc_raw": 0.6312056737588653,
+     "ci_cal": [
+      -0.008183327459196284,
+      0.0007079758103951626
+     ],
+     "ci_raw": [
+      -0.005412719443400388,
+      0.001688360408524058
+     ],
+     "diff_cal_vs_w0": -0.00375716403234001,
+     "diff_raw_vs_w0": -0.001930748969187589,
+     "ll_cal": 0.6399332504049008,
+     "ll_raw": 0.6370907925676529,
+     "n": 282
+    },
+    "0.5": {
+     "acc_cal": 0.6028368794326241,
+     "acc_raw": 0.624113475177305,
+     "ci_cal": [
+      -0.01810750872388572,
+      -0.0035660761884946665
+     ],
+     "ci_raw": [
+      -0.011769099899145576,
+      0.002485763161569085
+     ],
+     "diff_cal_vs_w0": -0.010830470056025446,
+     "diff_raw_vs_w0": -0.0047487927993339505,
+     "ll_cal": 0.6470065564285862,
+     "ll_raw": 0.6399088363977994,
+     "n": 282
+    },
+    "0.75": {
+     "acc_cal": 0.6063829787234043,
+     "acc_raw": 0.5886524822695035,
+     "ci_cal": [
+      -0.02390267888862438,
+      -0.0030654596860042907
+     ],
+     "ci_raw": [
+      -0.018843821340602758,
+      0.0023945092432718588
+     ],
+     "diff_cal_vs_w0": -0.013442976179248297,
+     "diff_raw_vs_w0": -0.008469426275152523,
+     "ll_cal": 0.6496190625518091,
+     "ll_raw": 0.6436294698736179,
+     "n": 282
+    },
+    "1.0": {
+     "acc_cal": 0.574468085106383,
+     "acc_raw": 0.5638297872340425,
+     "ci_cal": [
+      -0.035470227221269565,
+      -0.008260516243575105
+     ],
+     "ci_raw": [
+      -0.02707542031625972,
+      0.0011375291182950018
+     ],
+     "diff_cal_vs_w0": -0.021962107947085946,
+     "diff_raw_vs_w0": -0.013107825081517168,
+     "ll_cal": 0.6581381943196467,
+     "ll_raw": 0.6482678686799825,
+     "n": 282
+    }
+   }
+  },
+  "jan_mar_2025": {
+   "minors": {
+    "0.0": {
+     "acc_cal": 0.6214953271028038,
+     "acc_raw": 0.6226635514018691,
+     "ll_cal": 0.6518087155792938,
+     "ll_raw": 0.6511011314694113,
+     "n": 1712
+    },
+    "0.25": {
+     "acc_cal": 0.6197429906542056,
+     "acc_raw": 0.6273364485981309,
+     "ci_cal": [
+      0.00027667462511774476,
+      0.005229470404038445
+     ],
+     "ci_raw": [
+      0.0019117194512447279,
+      0.004995482090261776
+     ],
+     "diff_cal_vs_w0": 0.002679415044589207,
+     "diff_raw_vs_w0": 0.0034443228661463227,
+     "ll_cal": 0.6491293005347044,
+     "ll_raw": 0.6476568086032649,
+     "n": 1712
+    },
+    "0.5": {
+     "acc_cal": 0.6279205607476636,
+     "acc_raw": 0.6290887850467289,
+     "ci_cal": [
+      0.001532971075806087,
+      0.00915222862976512
+     ],
+     "ci_raw": [
+      0.0028987905997437547,
+      0.009011204657526322
+     ],
+     "diff_cal_vs_w0": 0.005267107304856418,
+     "diff_raw_vs_w0": 0.005951112302829443,
+     "ll_cal": 0.6465416082744373,
+     "ll_raw": 0.6451500191665819,
+     "n": 1712
+    },
+    "0.75": {
+     "acc_cal": 0.6238317757009346,
+     "acc_raw": 0.6337616822429907,
+     "ci_cal": [
+      0.0013873486853686744,
+      0.011309356652802114
+     ],
+     "ci_raw": [
+      0.003045302540807682,
+      0.011999546052299205
+     ],
+     "diff_cal_vs_w0": 0.006295789794718898,
+     "diff_raw_vs_w0": 0.007520194310162699,
+     "ll_cal": 0.6455129257845748,
+     "ll_raw": 0.6435809371592486,
+     "n": 1712
+    },
+    "1.0": {
+     "acc_cal": 0.6232476635514018,
+     "acc_raw": 0.6355140186915887,
+     "ci_cal": [
+      -6.03045936373948e-05,
+      0.012854791569493568
+     ],
+     "ci_raw": [
+      0.0023615146973286886,
+      0.014088640090474606
+     ],
+     "diff_cal_vs_w0": 0.006297565174080767,
+     "diff_raw_vs_w0": 0.008147914385883092,
+     "ll_cal": 0.6455111504052129,
+     "ll_raw": 0.6429532170835282,
+     "n": 1712
+    }
+   },
+   "overall": {
+    "0.0": {
+     "acc_cal": 0.6237362637362638,
+     "acc_raw": 0.625934065934066,
+     "ll_cal": 0.6476245009953089,
+     "ll_raw": 0.6470845246040385,
+     "n": 2275
+    },
+    "0.25": {
+     "acc_cal": 0.6215384615384615,
+     "acc_raw": 0.6303296703296704,
+     "ci_cal": [
+      -0.00048786882985200246,
+      0.00356624336195997
+     ],
+     "ci_raw": [
+      0.0013530076164422397,
+      0.003916401185006901
+     ],
+     "diff_cal_vs_w0": 0.001512912749431854,
+     "diff_raw_vs_w0": 0.00260138606069724,
+     "ll_cal": 0.646111588245877,
+     "ll_raw": 0.6444831385433413,
+     "n": 2275
+    },
+    "0.5": {
+     "acc_cal": 0.6250549450549451,
+     "acc_raw": 0.6334065934065934,
+     "ci_cal": [
+      -0.0006149705510865482,
+      0.005729775998219604
+     ],
+     "ci_raw": [
+      0.0018107133011670358,
+      0.006900846503800124
+     ],
+     "diff_cal_vs_w0": 0.002524076491613811,
+     "diff_raw_vs_w0": 0.004327763314442688,
+     "ll_cal": 0.6451004245036951,
+     "ll_raw": 0.6427567612895958,
+     "n": 2275
+    },
+    "0.75": {
+     "acc_cal": 0.6241758241758242,
+     "acc_raw": 0.6325274725274725,
+     "ci_cal": [
+      -0.0007402661765273977,
+      0.00744821538724811
+     ],
+     "ci_raw": [
+      0.0014451837146003004,
+      0.008917928050143555
+     ],
+     "diff_cal_vs_w0": 0.003293811507527411,
+     "diff_raw_vs_w0": 0.00517831002468149,
+     "ll_cal": 0.6443306894877814,
+     "ll_raw": 0.641906214579357,
+     "n": 2275
+    },
+    "1.0": {
+     "acc_cal": 0.6210989010989011,
+     "acc_raw": 0.6303296703296704,
+     "ci_cal": [
+      -0.0027424651219111348,
+      0.007917896101111148
+     ],
+     "ci_raw": [
+      0.00019657781137707878,
+      0.010160712521064364
+     ],
+     "diff_cal_vs_w0": 0.002561710489322193,
+     "diff_raw_vs_w0": 0.005149313047553012,
+     "ll_cal": 0.6450627905059868,
+     "ll_raw": 0.6419352115564855,
+     "n": 2275
+    }
+   },
+   "tier1_intl": {
+    "0.0": {
+     "acc_cal": 0.6305506216696269,
+     "acc_raw": 0.6358792184724689,
+     "ll_cal": 0.6349009213012023,
+     "ll_raw": 0.6348706152727452,
+     "n": 563
+    },
+    "0.25": {
+     "acc_cal": 0.6269982238010657,
+     "acc_raw": 0.6394316163410302,
+     "ci_cal": [
+      -0.005205030344200859,
+      0.001190415694105424
+     ],
+     "ci_raw": [
+      -0.002089857946575276,
+      0.0022948337985300026
+     ],
+     "diff_cal_vs_w0": -0.002034248759110575,
+     "diff_raw_vs_w0": 3.8139504873385735e-05,
+     "ll_cal": 0.6369351700603129,
+     "ll_raw": 0.6348324757678718,
+     "n": 563
+    },
+    "0.5": {
+     "acc_cal": 0.6163410301953819,
+     "acc_raw": 0.6465364120781527,
+     "ci_cal": [
+      -0.01091909262913051,
+      -0.0007129295842128599
+     ],
+     "ci_raw": [
+      -0.004974211000499977,
+      0.003799868949645132
+     ],
+     "diff_cal_vs_w0": -0.0058170758214791595,
+     "diff_raw_vs_w0": -0.0006086016378097527,
+     "ll_cal": 0.6407179971226815,
+     "ll_raw": 0.6354792169105549,
+     "n": 563
+    },
+    "0.75": {
+     "acc_cal": 0.6252220248667851,
+     "acc_raw": 0.6287744227353463,
+     "ci_cal": [
+      -0.013121698173885393,
+      0.0016203946325621234
+     ],
+     "ci_raw": [
+      -0.008423440271888166,
+      0.004645203224400377
+     ],
+     "diff_cal_vs_w0": -0.005834761898639245,
+     "diff_raw_vs_w0": -0.0019430148363199827,
+     "ll_cal": 0.6407356831998414,
+     "ll_raw": 0.6368136301090652,
+     "n": 563
+    },
+    "1.0": {
+     "acc_cal": 0.6145648312611013,
+     "acc_raw": 0.6145648312611013,
+     "ci_cal": [
+      -0.01802688434516061,
+      0.000371825854661064
+     ],
+     "ci_raw": [
+      -0.012608308668913357,
+      0.004685976650336513
+     ],
+     "diff_cal_vs_w0": -0.008798472850476533,
+     "diff_raw_vs_w0": -0.003968991554971139,
+     "ll_cal": 0.6436993941516789,
+     "ll_raw": 0.6388396068277162,
+     "n": 563
+    }
+   }
+  }
+ }
+}
