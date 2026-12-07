@@ -15,3 +15,9 @@ Pipeline: build_features -> region_offsets -> train, in a scratch copy. Nothing 
 Coefficients stay as shipped. The value of the new file is the data snapshot (Elo/form/champ power through Dec 6, refit offsets) for the Jan 2027 season start; that is a ratings update, not a model change, and needs Thomas's OK before export/promotion.
 
 Caveat: region offsets were fit on all data incl. the test window; this affects both arms equally.
+
+## v1.3.9 ratings-only patch (Thomas: "export ratings", 2026-12-07)
+- model/phone_artifacts.json: team elo_raw/form/eg_gold from the Dec 6 rebuild snapshot; elo = elo_raw + existing roster_delta (v1.3.8 precedent). 883 teams updated, 8 new teams added. snapshot_date 2026-12-06.
+- Unchanged: models (coefs, scalers, calibration), live models, champion power/comfort, blue_edge.
+- Script: src/ratings_patch.py. Sample pre-draft (nodraft, GEN blue): GEN vs BLG 0.466 -> 0.548; T1 vs KC 0.407 unchanged; GEN vs T1 0.753 unchanged.
+- Not copied to the app. App promotion needs Thomas's separate OK.
