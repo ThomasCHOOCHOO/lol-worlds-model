@@ -101,10 +101,26 @@ def read_jsonl(name):
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s)).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"[^a-z0-9]+", " ", s).strip()
-    for suf in (" esports", " esport", " gaming", " team", " club", " e sports", " academy"):
+    # " academy" is NOT stripped: "LYON" and "LYON Academy" are different teams
+    for suf in (" esports", " esport", " gaming", " team", " club", " e sports"):
         if s.endswith(suf) and len(s) > len(suf) + 1:
             s = s[: -len(suf)].strip()
     return s
+
+
+# Vendor spelling -> OE name, for rebrands and spellings norm() can't bridge.
+# shortcut: hand list from the 2025-26 unmatched names; extend when new misses show up.
+EXTRA_ALIASES = {
+    "Nongshim Red Force": "Nongshim RedForce", "OKSavingsBank BRION": "HANJIN BRION",
+    "OKSavingsBank BRION Challengers": "HANJIN BRION Challengers", "DRX": "Kiwoom DRX",
+    "DRX Challengers": "Kiwoom DRX Challengers", "DN Freecs": "DN SOOPers",
+    "Team Orange Gaming": "TeamOrangeGaming", "The Otter Side": "Otter Side",
+    "Orbit Anonymo": "Anonymo Esports", "Los Heretics": "Team Heretics Academy",
+    "Los Heretics (OLD)": "Team Heretics Academy", "Orzel Barczaca Esports": "Orzeł Barcząca Esports",
+    "CyberCore Esports": "SN CyberCore Esports", "Clocks": "RAYN Clocks",
+    "T1 Academy": "T1 Esports Academy", "JDG": "JD Gaming",
+}
+SUB_TEAM = re.compile(r"\b(academy|challengers|youth|rookies)\b")
 
 
 def logit(p):
@@ -152,7 +168,12 @@ def snapshots(points, start):
     def at(tt):
         c = [p for t, p in pre if t <= tt]
         return c[-1] if c else None
-    opened = [p for t, p in pre if t >= t0 + 3600] or [pre[-1][1]]
+    # Polymarket lists at a 0.50 placeholder and sits there until liquidity
+    # arrives (37% of opens were ~0.50 vs ~5% at T-24h). Open = first price at
+    # least 1h after listing that has moved off the listing price.
+    p0 = pre[0][1]
+    opened = ([p for t, p in pre if t >= t0 + 3600 and abs(p - p0) > 0.005]
+              or [p for t, p in pre if t >= t0 + 3600] or [pre[-1][1]])
     return {"open": opened[0], "t24": at(start - 86400), "t6": at(start - 6 * 3600),
             "t1": at(start - 3600), "close": pre[-1][1], "n_points": len(pre),
             "listed_hours_before": (start - t0) / 3600}
@@ -170,7 +191,11 @@ def parse_polymarket():
         q = (h.get("question") or "")
         if len(outs) != 2 or not h.get("history"):
             continue
-        m = re.search(r"game\s*(\d)", q, re.I)
+        m = re.search(r"game\s*(\d)\s*winner", q, re.I)
+        # props ("Series: Most drakes?") and futures also have team outcomes: keep
+        # only "LoL: A vs B ..." match markets and "Game N Winner" markets
+        if not m and (not q.startswith("LoL:") or re.search(r"game\s*\d", q, re.I)):
+            continue
         game_no = int(m.group(1)) if m else 0  # 0 = match winner
         ev = events.get(str(h.get("event_id")), {})
         title = " ".join(str(x) for x in (ev.get("title"), q, h.get("slug")) if x)
@@ -180,7 +205,8 @@ def parse_polymarket():
         if not pts or start is None:
             continue
         rows.append({"source": "polymarket", "market_id": h.get("token"), "event": h.get("slug"),
-                     "title": ev.get("title") or q, "start": start, "team1": outs[0], "team2": outs[1],
+                     "title": ev.get("title") or q, "start": start, "start_exact": True,
+                     "team1": outs[0], "team2": outs[1],
                      "game_no": game_no, "bo_hint": int(bm.group(1)) if bm else None,
                      "volume": float(h.get("volume") or 0), "pts": pts})
     return pd.DataFrame(rows)
@@ -202,24 +228,20 @@ def parse_kalshi():
         team2 = (sibs[0].get("yes_sub_title") or sibs[0].get("ticker").rsplit("-", 1)[-1]) if sibs else None
         if not team2:
             continue
-        start = (ts(m.get("expected_expiration_time")) or ts(m.get("occurrence_datetime"))
-                 or ts(m.get("close_time")))
         pts = []
         for k in cs:
             t = ts(k.get("end_period_ts"))
-            bid = (k.get("yes_bid") or {}).get("close")
-            ask = (k.get("yes_ask") or {}).get("close")
-            pr = (k.get("price") or {}).get("close")
+            bid, ask, pr = (kalshi_close(k.get(f)) for f in ("yes_bid", "yes_ask", "price"))
             p = None
-            if bid is not None and ask is not None and 0 < ask - bid <= 15:
-                p = (float(bid) + float(ask)) / 200
+            if bid is not None and ask is not None and 0 < ask - bid <= 0.15:
+                p = (bid + ask) / 2
             elif pr is not None:
-                p = float(pr) / 100
+                p = pr
             if p is not None:
                 pts.append((t, p))
-        # Kalshi's start: market rules say close ~ after the match; use the
-        # event's scheduled start when exposed, else 3h before close.
-        st = ts(m.get("event_start_time")) or (start - 3 * 3600 if start else None)
+        # Scheduled start is in the event ticker, US Eastern (…-26DEC061100…).
+        # expected_expiration_time is ~start+4h, so "expiry - 3h" let in-play prices in.
+        st, exact = kalshi_start(m.get("event_ticker"))
         if st is None:
             continue
         if not pts:
@@ -227,10 +249,43 @@ def parse_kalshi():
         title = m.get("title") or ""
         bm = BO_RE.search(title + " " + (m.get("rules_primary") or ""))
         rows.append({"source": "kalshi", "market_id": m.get("ticker"), "event": m.get("event_ticker"),
-                     "title": title, "start": st, "team1": team1, "team2": team2, "game_no": 0,
+                     "title": title, "start": st, "start_exact": exact, "team1": team1, "team2": team2, "game_no": 0,
                      "bo_hint": int(bm.group(1)) if bm else None,
-                     "volume": float(m.get("volume") or 0), "pts": sorted(pts)})
+                     "volume": float(m.get("volume_fp") or m.get("volume") or 0), "pts": sorted(pts)})
     return pd.DataFrame(rows)
+
+
+def kalshi_close(d):
+    """Candle close in dollars. New API: close_dollars. Legacy close is dollars in
+    this data (0.01..0.99); treat values > 1 as cents in case older rows differ."""
+    d = d or {}
+    v = d.get("close_dollars", d.get("close"))
+    if v is None:
+        return None
+    v = float(v)
+    return v / 100 if v > 1 else v
+
+
+MONTHS = {m: i for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split(), 1)}
+
+
+def kalshi_start(event_ticker):
+    from zoneinfo import ZoneInfo
+    """(start ts, exact). Older tickers carry only the date (-26APR02...): noon ET,
+    exact=False, good for matching only; the price cutoff then uses the OE time."""
+    m = re.search(r"-(\d{2})([A-Z]{3})(\d{2})(\d{4})?", event_ticker or "")
+    if not m or m.group(2) not in MONTHS:
+        return None, False
+    yy, mon, dd, hm = m.groups()
+    hh, mi = (int(hm[:2]), int(hm[2:])) if hm else (12, 0)
+    return datetime(2000 + int(yy), MONTHS[mon], int(dd), hh, mi,
+                    tzinfo=ZoneInfo("America/New_York")).timestamp(), bool(hm)
+
+
+assert kalshi_start("KXLOLGAME-26DEC061100SKARB") == (datetime(2026, 12, 6, 16, tzinfo=timezone.utc).timestamp(), True)
+assert kalshi_start("KXLOLGAME-26APR02BIGTOG") == (datetime(2026, 4, 2, 16, tzinfo=timezone.utc).timestamp(), False)
+assert kalshi_close({"close": 55}) == 0.55 and kalshi_close({"close": 0.55}) == 0.55
+assert kalshi_close({"close_dollars": "0.4"}) == 0.4 and kalshi_close({}) is None
 
 
 # ------------------------------------------------------------------ games -> series
@@ -265,7 +320,10 @@ def build_series(df):
 
 def build_name_index(teams, aliases):
     idx = {}
-    for t in teams:
+    for a, t in EXTRA_ALIASES.items():  # explicit aliases win over norm collisions
+        if t in teams:
+            idx[norm(a)] = t
+    for t in sorted(teams, key=lambda x: (len(x), x)):  # sorted: deterministic collisions
         idx.setdefault(norm(t), t)
     for a, t in aliases.items():
         if t in teams:
@@ -277,8 +335,10 @@ def resolve(name, idx):
     n = norm(name)
     if n in idx:
         return idx[n]
-    # unique prefix / containment fallback
-    hits = {t for k, t in idx.items() if len(n) >= 4 and (k.startswith(n) or n.startswith(k)) and len(k) >= 4}
+    # unique prefix / containment fallback, never across main <-> academy-type teams
+    sub = bool(SUB_TEAM.search(n))
+    hits = {t for k, t in idx.items() if len(n) >= 4 and len(k) >= 4 and bool(SUB_TEAM.search(k)) == sub
+            and (k.startswith(n) or n.startswith(k))}
     return hits.pop() if len(hits) == 1 else None
 
 
@@ -306,14 +366,14 @@ def match_markets(mk, games, agg, idx):
         oe_start = float(cand.loc[j, "t"])
         # game-N markets: start of that game is later, but the price must be
         # pre-series to stay clean; use the earlier of vendor and OE start.
-        start = min(oe_start, r.start) if r.start else oe_start
+        start = min(oe_start, r.start) if r.start_exact else oe_start
         snap = snapshots(r.pts, start - 300)
         if not snap:
             miss += 1
             continue
         d = {k: v for k, v in r._asdict().items() if k not in ("pts", "Index")}
         out.append({**d, **snap, "series_id": int(cand.loc[j, "series_id"]), "t1_model": a, "t2_model": b,
-                    "vendor_minus_oe_h": ((r.start or oe_start) - oe_start) / 3600})
+                    "vendor_minus_oe_h": (r.start - oe_start) / 3600 if r.start_exact else np.nan})
     return pd.DataFrame(out), miss
 
 
@@ -423,6 +483,10 @@ def main():
     idx = build_name_index(set(df.blue) | set(df.red), art.get("team_aliases", {}))
     mm, miss = match_markets(mk, games, agg, idx)
     say(f"Matched to a series: {len(mm)}; unmatched: {miss}")
+    for src in ("polymarket", "kalshi"):
+        tot = mk[(mk.source == src) & (mk.game_no == 0)].event.nunique()
+        got = mm[(mm.source == src) & (mm.game_no == 0)].event.nunique() if len(mm) else 0
+        say(f"  {src}: series-winner markets matched {got} of {tot} ({got / max(tot, 1):.0%})")
     for src, gsrc in mm.groupby("source"):
         q = gsrc.vendor_minus_oe_h.quantile([0.1, 0.5, 0.9]).round(2).tolist()
         say(f"  {src}: vendor start minus OE first-game time, hours (p10/p50/p90): {q}")
@@ -544,7 +608,9 @@ def main():
         f.write("\n".join(out_lines) + "\n")
     with open(REPORT_JSON, "w", encoding="utf-8") as f:
         json.dump(res, f, indent=1)
-    g.to_csv(os.path.join(MKT, "matched_games.csv"), index=False)
+    # always under this checkout, never into --market-dir (may be another repo)
+    os.makedirs(os.path.join(BASE, "data", "market"), exist_ok=True)
+    g.to_csv(os.path.join(BASE, "data", "market", "matched_games.csv"), index=False)
     return 0
 
 

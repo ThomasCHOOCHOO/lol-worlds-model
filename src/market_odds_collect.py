@@ -36,7 +36,7 @@ GAMMA = "https://gamma-api.polymarket.com"
 CLOB = "https://clob.polymarket.com"
 KALSHI = "https://api.elections.kalshi.com/trade-api/v2"
 UA = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) lol-model-research/1.0",
-      "Accept": "application/json"}
+      "Accept": "application/json", "Accept-Encoding": "gzip"}  # gamma /events needs gzip for limit>50
 PAUSE = 0.17
 
 log_f = None
@@ -55,7 +55,10 @@ def get(url, tries=5):
         try:
             req = urllib.request.Request(url, headers=UA)
             with urllib.request.urlopen(req, timeout=30) as r:
-                body = r.read().decode("utf-8")
+                raw = r.read()
+                if r.headers.get("Content-Encoding") == "gzip" or raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                body = raw.decode("utf-8")
             time.sleep(PAUSE)
             return json.loads(body)
         except urllib.error.HTTPError as e:
@@ -106,29 +109,29 @@ def done_keys(path, key):
 # --------------------------------------------------------------------------
 
 def poly_events(since, probe):
-    events, offset, ordered = [], 0, True
+    # /events caps offset at ~2100; /events/keyset pages with after_cursor
+    events, cursor = [], ""
     while True:
         params = {"tag_slug": "league-of-legends", "closed": "true", "limit": 100,
-                  "offset": offset}
-        if ordered:
-            params.update({"order": "startDate", "ascending": "false"})
-        page = get(f"{GAMMA}/events?{urllib.parse.urlencode(params)}")
-        if not isinstance(page, list) and ordered and offset == 0:
-            log(f"ordered query refused ({page}); paging unordered")
-            ordered = False
-            continue
-        if not isinstance(page, list):
-            log(f"polymarket events page error at offset {offset}: {page}")
+                  "order": "startDate", "ascending": "false"}
+        if cursor:
+            params["after_cursor"] = cursor
+        j = get(f"{GAMMA}/events/keyset?{urllib.parse.urlencode(params)}")
+        page = j.get("events") if isinstance(j, dict) else None
+        if page is None:
+            log(f"polymarket events page error after {len(events)}: {j}")
             break
         if not page:
             break
         events += page
-        oldest = min((ts(e.get("startDate")) or 9e9) for e in page)
-        log(f"polymarket events: {len(events)} (oldest on page {datetime.fromtimestamp(min(oldest, 4e9), timezone.utc):%Y-%m-%d})")
-        if probe or (ordered and oldest < since) or offset > 20000:
+        dates = [ts(e.get("startDate")) or 9e9 for e in page]
+        log(f"polymarket events: {len(events)} (oldest on page {datetime.fromtimestamp(min(min(dates), 4e9), timezone.utc):%Y-%m-%d})")
+        cursor = j.get("next_cursor") or ""
+        # stop once a whole page predates since (order is only roughly by startDate)
+        if probe or not cursor or max(dates) < since or len(events) > 50000:
             break
-        offset += 100
-    return [e for e in events if (ts(e.get("startDate")) or 9e9) >= since or probe]
+    uniq = {e.get("id"): e for e in events}
+    return [e for e in uniq.values() if (ts(e.get("startDate")) or 9e9) >= since or probe]
 
 
 def is_match_market(m):
