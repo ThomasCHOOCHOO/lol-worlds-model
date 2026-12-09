@@ -123,6 +123,22 @@ shipping the app's elder rule (app PR 17).
   (Air +1.3 logit, Chemtech +0.2) but do not hold up out of sample yet.
   Gold already carries most of what a soul is worth.
 
+## Grubs, herald, Atakhan (2026-12-09)
+
+Added each to v2 as blue-minus-red counts (time-varying weight like the rest),
+same split, gain vs v2 with 95% game-bootstrap CI:
+
+| added | t = 10/15/20/25 | every minute >= 10 |
+|---|---|---|
+| grubs | +0.0005 [-0.0000, +0.0010] | +0.0005 [+0.0002, +0.0008] |
+| heralds | +0.0001 [-0.0000, +0.0002] | +0.0002 [+0.0001, +0.0004] |
+| Atakhan (2025+ only) | +0.0000 [-0.0002, +0.0003] | -0.0001 [-0.0004, +0.0002] |
+| all three | +0.0006 [+0.0000, +0.0013] | +0.0006 [+0.0002, +0.0011] |
+
+All FAIL the gate (gain < 0.002). Their value is already in the gold diff
+(grubs ~0 weight; herald +0.11 logit at 15 min then ~0; Atakhan +1.0 at 15
+min but rare that early and ~+0.2 by 35 min). Not added, so no OCR or
+feed work is needed for them.
 ## Does Pinnacle overreact to herald / grubs? (2026-12-10)
 
 `src/herald_grub_pinnacle_test.py`: Pinnacle series-winner in-play history
