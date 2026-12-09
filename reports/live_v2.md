@@ -85,3 +85,40 @@ show whether v2 beats the in-play closing price.
     (folder holds features.csv, 2024.csv, 2025.csv, 2026.csv,
      objective_timers.csv, objective_firsts.csv)
     py -3.13 src\live_v2_predict.py --pre 0.6 --min 24 --gold-k 2.5 --baron-buff 1
+
+## Soul and elder (2026-12-09)
+
+Asked: train the live model on souls and how they affect wins, before
+shipping the app's elder rule (app PR 17).
+
+- v2 already learns soul, soul point and elder buff from 26k historical
+  games (features `soul`, `soul_point`, `elder_buff`). Nothing hard-coded.
+- The app's rule "any dragon after a soul is an elder" matches the
+  timelines exactly: 115,445 / 115,445 dragon kills, 0 exceptions.
+- Raw history (10,531 games with a soul): soul team wins 90.4%. By soul
+  time: <=25 min 95.4%, 25-30 92.8%, 30-35 87.4%, 35+ 77.1%. By element:
+  Air 94.4%, Hextech 91.6%, Earth 91.4%, Water 89.2%, Fire 88.3%, Chemtech 87.9%.
+  2,068 games had an elder: first elder taker won 83.4%; when the non-soul
+  team took it, the soul team won only 42.7% (n=644).
+- These raw rates include the gold lead that comes with a soul. With gold
+  and everything else held even, v2 says (50/50 pre-game):
+
+  | state | 25 min | 30 min |
+  |---|---|---|
+  | 3 v 2 drakes (soul point) | 62.0% | 59.5% |
+  | soul, 4 v 2 | 78.4% | 77.2% |
+  | soul + own elder buff | 83.2% | 84.5% |
+  | soul, other team has elder buff | 72.6% | 67.9% |
+
+- Extra features tested against v2 (same train/test split, test >= 2026-07-01):
+
+  | variant | gain, every minute >= 10 | gain, after a soul |
+  |---|---|---|
+  | + elders taken (count) | -0.0000 [-0.0002, +0.0002] | -0.0000 [-0.0002, +0.0002] |
+  | soul split by element | +0.0003 [-0.0003, +0.0009] | +0.0008 [-0.0009, +0.0027] |
+  | both | +0.0002 [-0.0004, +0.0008] | +0.0007 [-0.0010, +0.0027] |
+  | drop soul, soul point, elder | -0.0001 [-0.0006, +0.0004] | -0.0003 [-0.0019, +0.0012] |
+
+  None passes the gate, so v2 is unchanged. Element coefficients look big
+  (Air +1.3 logit, Chemtech +0.2) but do not hold up out of sample yet.
+  Gold already carries most of what a soul is worth.
