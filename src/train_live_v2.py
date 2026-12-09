@@ -53,6 +53,10 @@ GOLD_MODE = "last"  # "last" (default, no look-ahead) or "interp"
 # in the timelines but NOT in the feed frames, so the app could never fill them.
 STATE = ["gold_k", "towers", "inhibs_down", "drakes", "soul_point", "soul",
          "elder_buff", "baron_buff", "barons"]
+SOUL_TYPES = ("AIR", "CHEMTECH", "EARTH", "FIRE", "HEXTECH", "WATER")
+# Tested 2026-12-09 and NOT shipped unless --soul-detail: elders taken (count)
+# and soul element split (replaces the single soul flag).
+SOUL_DETAIL = ["elders"] + ["soul_" + t.lower() for t in SOUL_TYPES]
 FEATS = ["pre_logit"] + STATE
 BASIS = ("", "_t", "_t2")
 
@@ -157,6 +161,15 @@ def game_states(g_ev, oe_row, length_s, minutes):
         st["drakes"] = nb - nr
         st["soul"] = int(nb >= 4) - int(nr >= 4)
         st["soul_point"] = int(nb == 3 and nr < 4) - int(nr == 3 and nb < 4)
+        # soul element = subtype of the soul team's 4th elemental drake
+        for ty in SOUL_TYPES:
+            st["soul_" + ty.lower()] = 0
+        for side_sgn, n_side in ((1, nb), (-1, nr)):
+            if n_side >= 4:
+                fourth = sub[np.where(el & (sgn == side_sgn))[0][3]]
+                if fourth.upper() in SOUL_TYPES:
+                    st["soul_" + fourth.lower()] += side_sgn
+        st["elders"] = cnt("ELDER")
         st["elder_buff"] = cnt("ELDER", ELDER_BUFF_S)
         st["baron_buff"] = cnt("BARON", BARON_BUFF_S)
         st["barons"] = cnt("BARON")
