@@ -53,7 +53,14 @@ BLEND_SCHEDULE = [  # lol-predictor-app src/model/marketBlend.ts (shipped 2026-1
     (24, 0.046, 0.3856, 0.9048), (6, 0.0814, 0.2306, 0.9867),
     (1, 0.0759, 0.2277, 0.992), (-1e9, 0.0734, 0.2265, 1.0058)]
 TIER1 = {"LCK", "LPL", "LEC", "LCS", "LTA", "LTA N", "LTA S", "LCP", "WLDs", "MSI", "EWC", "FST"}
-NAME_FIXES = {"furia esports": "FURIA", "bnk fearx": "BNK FEARX", "team we": "Team WE", "ok brion": "HANJIN BRION"}
+NAME_FIXES = {"furia esports": "FURIA", "bnk fearx": "BNK FEARX", "team we": "Team WE", "ok brion": "HANJIN BRION",
+             "fearx": "BNK FEARX", "fearx youth": "BNK FEARX Youth", "brion": "HANJIN BRION",
+             "brion challengers": "HANJIN BRION Challengers", "soopers": "DN SOOPers",
+             "soopers challengers": "DN SOOPers Challengers",
+             "dplus challengers": "Dplus Kia Challengers", "keyd stars": "Vivo Keyd Stars",
+             "keyd stars academy": "Vivo Keyd Stars Academy", "centaurs": "ROSSMANN Centaurs",
+             "matty lodis": "LODIS", "gamespace mce": "Gamespace Mediterranean College Esports",
+             "shenzhen ninjas in pyjamas": "Ninjas in Pyjamas", "team brute": "BRUTE"}
 say = M.say
 
 
@@ -104,8 +111,9 @@ def at(pts, t):
     return last
 
 
-def book_snaps(outs, start):
-    """Two-sided decimal prices (p1, p2) per snapshot, or None."""
+def book_snaps(outs, start, t_open=None):
+    """Two-sided decimal prices (p1, p2) per snapshot, or None. t_open: use this
+    as the "open" time (Pinnacle's first quote) instead of the book's own."""
     a, b = series_of(outs.get("181")), series_of(outs.get("182"))
     if not a or not b:
         return None
@@ -113,7 +121,8 @@ def book_snaps(outs, start):
     two = [t for t in times if at(a, t) and at(b, t)]
     if not two:
         return None
-    t_open = two[0]
+    own_open = two[0]
+    t_open = own_open if t_open is None else max(t_open, own_open)
     want = {"open": t_open, "t48": start - 48 * 3600, "t24": start - 24 * 3600,
             "t6": start - 6 * 3600, "close": start - 1}
     out = {}
@@ -272,13 +281,17 @@ def main():
         if sr.bo == 0 or sid not in g1.index:
             continue
         gr = g1.loc[sid]
-        px = {}
-        for s, outs in bk.items():
-            sn = book_snaps(outs, start)
-            if sn:
-                px[s] = sn
-        if "pinnacle" not in px:
+        # every book is priced at the same clock times, set by Pinnacle's first quote
+        pin = book_snaps(bk["pinnacle"], start)
+        if not pin:
             continue
+        t_pin_open = start - pin["open_hours"] * 3600
+        px = {"pinnacle": pin}
+        for s, outs in bk.items():
+            if s != "pinnacle":
+                sn = book_snaps(outs, start, t_pin_open)
+                if sn:
+                    px[s] = sn
         flip_model = gr.blue != t1  # model p is for OE game-1 blue; we want participant1
         r = {"sid": sid, "fid": fid, "league": sr.league, "tier1": sr.league in TIER1, "bo": int(sr.bo),
              "date": sr.start, "winner1": int(sr.series_winner == t1), "px": px,
@@ -294,6 +307,7 @@ def main():
         for s in SNAPS:
             pf = fair(px["pinnacle"].get(s))
             r[f"pin|{s}"] = pf
+            r[f"pin_fair|{s}"] = pf  # predictor = Pinnacle's own no-vig price (soft-book value betting)
             hours = {"open": r["open_hours"], "t48": 48, "t24": 24, "t6": 6, "close": 0}[s]
             r[f"app_blend|{s}"] = blend(r["ship_nodraft_map"], pf, r["bo"], hours) if np.isfinite(pf) else np.nan
         rows.append(r)
@@ -364,9 +378,9 @@ def main():
     say("\n| Predictor | Priced at | Where | Bets | Win% | ROI | ROI 95% CI | Mean edge | CLV | CLV 95% CI |"
         "\n|---|---|---|---|---|---|---|---|---|---|")
     res["sim"] = {}
-    for pcol in ("app_blend", "wf_nodraft", "ship_nodraft"):
-        for s in ("open", "t48", "t24", "close"):
-            for where in ("pinnacle", "funded"):
+    for pcol in ("app_blend", "wf_nodraft", "ship_nodraft", "pin_fair"):
+        for s in ("open", "t24", "t6", "close"):
+            for where in (("funded",) if pcol == "pin_fair" else ("pinnacle", "funded")):
                 for t1o in (False, True):
                     o = sim(rows, pcol, s, where, rng, tier1_only=t1o)
                     if not o:
