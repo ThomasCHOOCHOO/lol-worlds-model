@@ -1,6 +1,5 @@
 # Edge against Pinnacle (and Thomas's books)
 
-
 ## Verdict (hand-written 2026-12-09; tables below are generated)
 
 - **The model adds nothing to Pinnacle.** EDGE gate fails at every time (open, T-48h, T-24h, T-6h, close), all leagues and tier-1. Best case: no-draft walk-forward + Pinnacle open, +0.0012 [-0.0026, +0.0048]. Near start the blend is significantly worse than Pinnacle alone.
@@ -8,17 +7,10 @@
 - **The +13-18% Polymarket-open ROI does not replicate.** App rule priced at Pinnacle's open: 287 bets, ROI -0.4% [-11.9%, +11.3%], CLV -0.8%. At Thomas's funded books, no strategy has an ROI CI clear of 0 except a few among ~60 cuts (expected by chance), and none pair that with a clean CLV.
 - **Pinnacle opens late**: median first quote 19 h before start (p10 8 h, p90 49 h). Only 35% of series have a Pinnacle price at T-24h, so the 24-48 h alert window mostly prices against the median of soft books, not Pinnacle.
 - **Soft books vs Pinnacle no-vig** ("pin_fair" rows): funded-book quotes 5%+ better than Pinnacle's fair price exist (CLV +9% at T-6h, +15% at close), but ROI CIs straddle 0 and ~40% of those quotes were last updated 6+ h before start, so many are probably stale or suspended lines that could not really be bet. Only live checks (the app's CLV ledger) can tell.
-
-
-Generated 2026-12-09 07:01 UTC by src/pinnacle_edge_test.py.
-
-OddsPapi: 3324 finished 2026 fixtures, 2551 with any book history, 2340 with Pinnacle. Book coverage: pinnacle 2340, bet365 934, betrivers 1775, betway 231
-Matched to an OE series with Pinnacle prices: 2034; unmatched fixtures: 184.
-Most common unmatched names: Nongshim Redforce Challengers (35), We Love Gaming (9), Leo (8), The Ruddy Sack (6), Gtz Bulls (6), Ole Miss eSports (5), 4 Swines And A Bum (5), 9Z Team (4), Edward Gaming Youth Team (4), Hle Challengers (4), Esuba Academy (3), Brod & Friends (2), KC Blue Stars (2), Team Spain (1), Team France (1), Team Paradox (1), Bitfix Rich Gang (1), Universitat de Barcelona (1), Fraggerz (1), Stallions (1)
 - **Betway history is unreliable near start** (added after the first draft): ~3.5% of its pre-start quotes are 0.2+ away from Pinnacle's and look in-play. Without guards these create absurd "edges" (mean +40-70%) in every funded-book row below, so ignore unguarded funded rows.
 - **The new app rule (pin_fair+guards: funded quote changed within 6 h, edge 5-20% vs Pinnacle no-vig)**: 63-124 bets per time, CLV vs Pinnacle close +1.5% (open) to +10% (close), ROI CIs straddle 0 (small n, mostly underdogs). Positive CLV is the right sign; it is not proof of profit. The CLV ledger in January is the real test.
 
-Generated 2026-12-10 01:32 UTC by src/pinnacle_edge_test.py.
+Generated 2026-12-10 01:33 UTC by src/pinnacle_edge_test.py.
 
 OddsPapi: 3324 finished 2026 fixtures, 2630 with any book history, 2340 with Pinnacle. Book coverage: pinnacle 2340, bet365 934, betrivers 1775, betway 1914
 Matched to an OE series with Pinnacle prices: 2034; unmatched fixtures: 184.
