@@ -122,3 +122,44 @@ shipping the app's elder rule (app PR 17).
   None passes the gate, so v2 is unchanged. Element coefficients look big
   (Air +1.3 logit, Chemtech +0.2) but do not hold up out of sample yet.
   Gold already carries most of what a soul is worth.
+
+## Grubs, herald, Atakhan (2026-12-09)
+
+Added each to v2 as blue-minus-red counts (time-varying weight like the rest),
+same split, gain vs v2 with 95% game-bootstrap CI:
+
+| added | t = 10/15/20/25 | every minute >= 10 |
+|---|---|---|
+| grubs | +0.0005 [-0.0000, +0.0010] | +0.0005 [+0.0002, +0.0008] |
+| heralds | +0.0001 [-0.0000, +0.0002] | +0.0002 [+0.0001, +0.0004] |
+| Atakhan (2025+ only) | +0.0000 [-0.0002, +0.0003] | -0.0001 [-0.0004, +0.0002] |
+| all three | +0.0006 [+0.0000, +0.0013] | +0.0006 [+0.0002, +0.0011] |
+
+All FAIL the gate (gain < 0.002). Their value is already in the gold diff
+(grubs ~0 weight; herald +0.11 logit at 15 min then ~0; Atakhan +1.0 at 15
+min but rare that early and ~+0.2 by 35 min). Not added, so no OCR or
+feed work is needed for them.
+## Does Pinnacle overreact to herald / grubs? (2026-12-10)
+
+`src/herald_grub_pinnacle_test.py`: Pinnacle series-winner in-play history
+(research/oddspapi) lined up with game-1 timelines. Clock alignment from the
+game-1 end price jump, kept only when that jump moves toward game 1's winner:
+174 of 1,150 matched series (the rest had no clean jump). Price 60 s before
+vs 120 s after each take; "won - price" < 0 means the market overreacted.
+Placebo = random moments in the same games.
+
+| take | which | n | price move (pts) | price after | taker won series | won - price |
+|---|---|---|---|---|---|---|
+| herald | all | 165 | +0.5 | 51.5% | 50.9% | -0.6 [-6.3, +5.0] |
+| herald | big move (>=5) | 36 | +10.4 | 57.8% | 44.4% | -13.4 [-26.5, -1.0] |
+| grub | all | 208 | +0.6 | 50.6% | 53.4% | +2.8 [-1.3, +7.4] |
+| grub | big move (>=3) | 52 | +6.8 | 57.0% | 50.0% | -7.0 [-17.5, +3.2] |
+| placebo | all | 494 | +0.1 | 50.4% | 44.7% | -5.7 [-11.0, -0.3] |
+| placebo | big move (>=5) | 81 | +10.9 | 56.0% | 43.2% | -12.8 [-23.0, -3.3] |
+
+Read: no herald- or grub-specific overreaction. Big herald moves look
+overpriced, but big moves at RANDOM moments look the same (-12.8), so it
+is not about herald. Small sample (174 series) and the placebo "all" row is
+itself off by -5.7, so alignment noise is likely: treat the "big swings
+revert" hint as unproven. Same answer as the Polymarket test: don't fade
+herald/grubs.
