@@ -1,5 +1,6 @@
 # Edge against Pinnacle (and Thomas's books)
 
+
 ## Verdict (hand-written 2026-12-09; tables below are generated)
 
 - **The model adds nothing to Pinnacle.** EDGE gate fails at every time (open, T-48h, T-24h, T-6h, close), all leagues and tier-1. Best case: no-draft walk-forward + Pinnacle open, +0.0012 [-0.0026, +0.0048]. Near start the blend is significantly worse than Pinnacle alone.
@@ -14,11 +15,19 @@ Generated 2026-12-09 07:01 UTC by src/pinnacle_edge_test.py.
 OddsPapi: 3324 finished 2026 fixtures, 2551 with any book history, 2340 with Pinnacle. Book coverage: pinnacle 2340, bet365 934, betrivers 1775, betway 231
 Matched to an OE series with Pinnacle prices: 2034; unmatched fixtures: 184.
 Most common unmatched names: Nongshim Redforce Challengers (35), We Love Gaming (9), Leo (8), The Ruddy Sack (6), Gtz Bulls (6), Ole Miss eSports (5), 4 Swines And A Bum (5), 9Z Team (4), Edward Gaming Youth Team (4), Hle Challengers (4), Esuba Academy (3), Brod & Friends (2), KC Blue Stars (2), Team Spain (1), Team France (1), Team Paradox (1), Bitfix Rich Gang (1), Universitat de Barcelona (1), Fraggerz (1), Stallions (1)
+- **Betway history is unreliable near start** (added after the first draft): ~3.5% of its pre-start quotes are 0.2+ away from Pinnacle's and look in-play. Without guards these create absurd "edges" (mean +40-70%) in every funded-book row below, so ignore unguarded funded rows.
+- **The new app rule (pin_fair+guards: funded quote changed within 6 h, edge 5-20% vs Pinnacle no-vig)**: 63-124 bets per time, CLV vs Pinnacle close +1.5% (open) to +10% (close), ROI CIs straddle 0 (small n, mostly underdogs). Positive CLV is the right sign; it is not proof of profit. The CLV ledger in January is the real test.
+
+Generated 2026-12-10 01:32 UTC by src/pinnacle_edge_test.py.
+
+OddsPapi: 3324 finished 2026 fixtures, 2630 with any book history, 2340 with Pinnacle. Book coverage: pinnacle 2340, bet365 934, betrivers 1775, betway 1914
+Matched to an OE series with Pinnacle prices: 2034; unmatched fixtures: 184.
+Most common unmatched names: Nongshim Redforce Challengers (35), We Love Gaming (9), Leo (8), The Ruddy Sack (6), Gtz Bulls (6), Ole Miss eSports (5), 4 Swines And A Bum (5), 9Z Team (4), Edward Gaming Youth Team (4), Hle Challengers (4), Esuba Academy (3), Brod & Friends (2), KC Blue Stars (2), Team Spain (1), Team France (1), Universitat de Barcelona (1), Fraggerz (1), Stallions (1), F4TALITY (1), Solid (1)
 Series: 2034 (Bo1 474, Bo3 1131, Bo5 429); tier-1 823. Pinnacle line first seen, hours before start (p10/p50/p90): [7.7, 19.1, 49.2]
 By league: LPL 193, EM 174, LCK 164, LFL 160, LEC 147, PRM 134, LCKC 118, CBLOL 97, LCS 94, EWC 80, NACL 76, LCP 66, CD 65, ROL 55, RL 52
 - bet365: priced 777 of these series
 - betrivers: priced 1460 of these series
-- betway: priced 193 of these series
+- betway: priced 1540 of these series
 
 ## 1. Series log-loss on the same series (Pinnacle fair = de-vigged)
 
@@ -72,59 +81,67 @@ Rule: Bo3/Bo5 only; edge = p x decimal - 1 >= 5%; underdog edge <= 20%. "Funded 
 
 | Predictor | Priced at | Where | Bets | Win% | ROI | ROI 95% CI | Mean edge | CLV | CLV 95% CI |
 |---|---|---|---|---|---|---|---|---|---|
-| app_blend | open | pinnacle | 287 | 54.7% | -0.4% | [-11.9%, +11.3%] | +9.2% | -0.80% | [-2.82%, +1.39%] |
-| app_blend (tier-1) | open | pinnacle | 141 | 59.6% | +6.9% | [-9.2%, +22.5%] | +9.2% | -0.74% | [-2.97%, +1.70%] |
-| app_blend | open | funded | 293 | 53.2% | -2.4% | [-14.3%, +10.3%] | +14.8% | +0.64% | [-1.15%, +2.49%] |
-| app_blend (tier-1) | open | funded | 157 | 56.7% | +1.3% | [-14.2%, +17.9%] | +15.0% | +1.40% | [-0.36%, +3.29%] |
-| app_blend | t24 | pinnacle | 131 | 55.0% | -4.7% | [-20.3%, +11.3%] | +10.0% | -4.95% | [-7.27%, -2.70%] |
-| app_blend (tier-1) | t24 | pinnacle | 66 | 54.5% | -3.9% | [-26.3%, +18.9%] | +10.8% | -4.59% | [-7.32%, -2.10%] |
-| app_blend | t24 | funded | 99 | 62.6% | +18.9% | [-8.4%, +54.4%] | +11.4% | +0.30% | [-2.54%, +3.31%] |
-| app_blend (tier-1) | t24 | funded | 63 | 65.1% | +29.8% | [-8.2%, +87.3%] | +11.3% | -0.50% | [-3.22%, +1.99%] |
-| app_blend | t6 | pinnacle | 206 | 51.0% | -7.5% | [-20.8%, +6.2%] | +8.0% | -4.00% | [-5.88%, -1.78%] |
-| app_blend (tier-1) | t6 | pinnacle | 102 | 52.0% | -8.1% | [-26.1%, +9.5%] | +7.8% | -4.07% | [-5.53%, -2.52%] |
-| app_blend | t6 | funded | 170 | 55.9% | -1.0% | [-16.7%, +15.8%] | +9.3% | +0.35% | [-1.72%, +2.82%] |
-| app_blend (tier-1) | t6 | funded | 73 | 57.5% | -2.0% | [-22.0%, +19.3%] | +9.1% | -0.99% | [-2.68%, +0.86%] |
-| app_blend | close | pinnacle | 181 | 48.6% | -1.9% | [-18.8%, +16.2%] | +8.0% | -5.21% | [-5.37%, -5.07%] |
-| app_blend (tier-1) | close | pinnacle | 95 | 53.7% | +4.4% | [-18.2%, +29.1%] | +7.5% | -5.07% | [-5.25%, -4.90%] |
-| app_blend | close | funded | 189 | 64.6% | +17.1% | [+1.5%, +33.1%] | +13.6% | +5.47% | [+3.05%, +8.21%] |
-| app_blend (tier-1) | close | funded | 89 | 61.8% | +13.8% | [-8.8%, +39.9%] | +11.7% | +2.93% | [+0.38%, +5.81%] |
-| wf_nodraft | open | pinnacle | 656 | 46.0% | +8.0% | [-2.5%, +18.4%] | +42.1% | -0.89% | [-3.28%, +2.14%] |
-| wf_nodraft (tier-1) | open | pinnacle | 308 | 47.1% | +11.9% | [-4.1%, +28.3%] | +35.2% | +1.20% | [-2.35%, +6.53%] |
-| wf_nodraft | open | funded | 478 | 47.5% | +6.8% | [-4.5%, +18.4%] | +43.0% | -1.90% | [-3.70%, -0.00%] |
-| wf_nodraft (tier-1) | open | funded | 237 | 52.3% | +16.4% | [+0.3%, +33.7%] | +33.7% | -1.24% | [-3.18%, +0.77%] |
-| wf_nodraft | t24 | pinnacle | 223 | 40.8% | -9.4% | [-25.2%, +7.1%] | +32.5% | -4.60% | [-7.19%, -2.02%] |
-| wf_nodraft (tier-1) | t24 | pinnacle | 114 | 38.6% | -13.9% | [-36.4%, +9.1%] | +32.1% | -4.44% | [-7.19%, -1.48%] |
-| wf_nodraft | t24 | funded | 140 | 48.6% | +10.1% | [-10.8%, +32.6%] | +33.4% | -3.09% | [-6.76%, +0.80%] |
-| wf_nodraft (tier-1) | t24 | funded | 83 | 51.8% | +24.6% | [-5.8%, +55.9%] | +34.4% | -2.19% | [-5.69%, +1.54%] |
-| wf_nodraft | t6 | pinnacle | 585 | 42.6% | -2.2% | [-12.4%, +8.4%] | +38.7% | -5.61% | [-6.90%, -4.29%] |
-| wf_nodraft (tier-1) | t6 | pinnacle | 299 | 41.1% | -6.0% | [-20.1%, +8.7%] | +33.0% | -4.56% | [-5.85%, -3.23%] |
-| wf_nodraft | t6 | funded | 404 | 46.0% | +7.1% | [-5.5%, +20.5%] | +40.9% | -4.48% | [-6.35%, -2.52%] |
-| wf_nodraft (tier-1) | t6 | funded | 216 | 48.1% | +14.1% | [-4.3%, +32.5%] | +32.7% | -4.43% | [-6.16%, -2.70%] |
-| wf_nodraft | close | pinnacle | 577 | 37.6% | -11.3% | [-21.8%, -0.6%] | +44.3% | -5.66% | [-5.77%, -5.54%] |
-| wf_nodraft (tier-1) | close | pinnacle | 306 | 36.9% | -14.5% | [-28.2%, +0.2%] | +33.0% | -5.25% | [-5.36%, -5.15%] |
-| wf_nodraft | close | funded | 432 | 41.7% | -2.1% | [-14.6%, +11.0%] | +45.3% | -4.87% | [-6.30%, -3.36%] |
-| wf_nodraft (tier-1) | close | funded | 229 | 41.9% | -3.6% | [-20.5%, +13.3%] | +33.4% | -4.41% | [-5.77%, -2.88%] |
-| ship_nodraft | open | pinnacle | 665 | 49.2% | +4.8% | [-4.8%, +14.9%] | +41.2% | -0.38% | [-2.64%, +2.68%] |
-| ship_nodraft (tier-1) | open | pinnacle | 321 | 51.4% | +7.3% | [-6.1%, +21.1%] | +33.7% | +1.03% | [-2.44%, +6.24%] |
-| ship_nodraft | open | funded | 505 | 48.9% | +2.9% | [-8.6%, +14.1%] | +41.1% | -0.25% | [-2.11%, +1.70%] |
-| ship_nodraft (tier-1) | open | funded | 256 | 51.6% | +5.9% | [-9.4%, +22.6%] | +31.4% | +0.77% | [-1.53%, +3.46%] |
-| ship_nodraft | t24 | pinnacle | 254 | 44.5% | -4.5% | [-19.7%, +11.8%] | +29.8% | -4.76% | [-7.30%, -2.01%] |
-| ship_nodraft (tier-1) | t24 | pinnacle | 133 | 42.9% | -6.1% | [-28.6%, +17.7%] | +29.0% | -3.64% | [-6.78%, +0.32%] |
-| ship_nodraft | t24 | funded | 156 | 53.8% | +20.8% | [-0.9%, +43.6%] | +31.1% | -0.42% | [-3.99%, +3.86%] |
-| ship_nodraft (tier-1) | t24 | funded | 95 | 53.7% | +20.3% | [-8.9%, +50.8%] | +33.2% | -0.13% | [-4.34%, +5.22%] |
-| ship_nodraft | t6 | pinnacle | 629 | 45.2% | -2.8% | [-12.0%, +7.3%] | +36.6% | -5.48% | [-6.65%, -4.25%] |
-| ship_nodraft (tier-1) | t6 | pinnacle | 325 | 44.0% | -6.8% | [-19.8%, +6.8%] | +30.9% | -4.52% | [-5.66%, -3.34%] |
-| ship_nodraft | t6 | funded | 432 | 47.2% | +1.0% | [-10.5%, +13.4%] | +38.6% | -3.78% | [-5.49%, -2.03%] |
-| ship_nodraft (tier-1) | t6 | funded | 226 | 46.9% | -3.0% | [-18.6%, +13.3%] | +31.2% | -4.28% | [-5.88%, -2.60%] |
-| ship_nodraft | close | pinnacle | 559 | 41.5% | -6.4% | [-17.3%, +4.4%] | +44.7% | -5.62% | [-5.73%, -5.51%] |
-| ship_nodraft (tier-1) | close | pinnacle | 299 | 41.8% | -8.4% | [-22.2%, +6.2%] | +33.2% | -5.26% | [-5.38%, -5.15%] |
-| ship_nodraft | close | funded | 471 | 42.3% | -7.2% | [-18.6%, +4.4%] | +42.1% | -5.05% | [-6.39%, -3.64%] |
-| ship_nodraft (tier-1) | close | funded | 247 | 42.9% | -8.3% | [-23.7%, +7.0%] | +31.3% | -4.41% | [-5.67%, -3.05%] |
-| pin_fair | open | funded | 164 | 26.8% | -22.1% | [-44.2%, +1.4%] | +18.0% | +1.57% | [-1.99%, +4.94%] |
-| pin_fair (tier-1) | open | funded | 84 | 31.0% | -22.9% | [-49.2%, +5.7%] | +17.9% | +3.23% | [-0.39%, +7.01%] |
-| pin_fair | t24 | funded | 34 | 29.4% | +0.5% | [-54.2%, +65.2%] | +10.1% | +5.12% | [-3.18%, +14.76%] |
-| pin_fair (tier-1) | t24 | funded | 14 | 21.4% | -34.6% | [-100.0%, +35.7%] | +8.4% | +4.91% | [-4.11%, +15.34%] |
-| pin_fair | t6 | funded | 91 | 34.1% | +33.3% | [-8.0%, +75.2%] | +10.0% | +8.65% | [+4.72%, +12.71%] |
-| pin_fair (tier-1) | t6 | funded | 40 | 32.5% | +30.7% | [-27.1%, +89.3%] | +9.1% | +5.91% | [+1.11%, +10.70%] |
-| pin_fair | close | funded | 137 | 41.6% | +22.3% | [-11.0%, +59.5%] | +15.3% | +15.30% | [+12.66%, +18.58%] |
-| pin_fair (tier-1) | close | funded | 69 | 34.8% | +36.1% | [-21.2%, +101.6%] | +13.6% | +13.65% | [+11.25%, +16.49%] |
+| app_blend | open | pinnacle | 287 | 54.7% | -0.4% | [-12.0%, +10.8%] | +9.2% | -0.80% | [-2.82%, +1.34%] |
+| app_blend (tier-1) | open | pinnacle | 141 | 59.6% | +6.9% | [-9.7%, +22.7%] | +9.2% | -0.74% | [-3.00%, +1.71%] |
+| app_blend | open | funded | 389 | 54.0% | +18.5% | [+4.1%, +33.2%] | +39.2% | +22.55% | [+14.93%, +31.09%] |
+| app_blend (tier-1) | open | funded | 215 | 55.8% | +15.4% | [-1.0%, +32.3%] | +35.3% | +20.45% | [+12.22%, +29.80%] |
+| app_blend | t24 | pinnacle | 131 | 55.0% | -4.7% | [-21.4%, +10.7%] | +10.0% | -4.95% | [-7.30%, -2.59%] |
+| app_blend (tier-1) | t24 | pinnacle | 66 | 54.5% | -3.9% | [-25.7%, +18.6%] | +10.8% | -4.59% | [-7.33%, -2.04%] |
+| app_blend | t24 | funded | 129 | 63.6% | +29.3% | [+2.4%, +60.8%] | +25.8% | +11.01% | [+2.79%, +21.24%] |
+| app_blend (tier-1) | t24 | funded | 74 | 67.6% | +36.0% | [+0.5%, +82.5%] | +16.1% | +3.88% | [-2.13%, +12.88%] |
+| app_blend | t6 | pinnacle | 206 | 51.0% | -7.5% | [-21.2%, +6.3%] | +8.0% | -4.00% | [-5.92%, -1.88%] |
+| app_blend (tier-1) | t6 | pinnacle | 102 | 52.0% | -8.1% | [-26.6%, +10.5%] | +7.8% | -4.07% | [-5.52%, -2.58%] |
+| app_blend | t6 | funded | 258 | 55.0% | +30.2% | [+11.7%, +49.7%] | +48.2% | +34.65% | [+22.33%, +48.61%] |
+| app_blend (tier-1) | t6 | funded | 124 | 55.6% | +25.9% | [+1.0%, +53.1%] | +48.8% | +36.06% | [+20.54%, +53.74%] |
+| app_blend | close | pinnacle | 181 | 48.6% | -1.9% | [-18.8%, +15.8%] | +8.0% | -5.21% | [-5.37%, -5.07%] |
+| app_blend (tier-1) | close | pinnacle | 95 | 53.7% | +4.4% | [-18.7%, +29.1%] | +7.5% | -5.07% | [-5.25%, -4.90%] |
+| app_blend | close | funded | 280 | 62.9% | +35.1% | [+18.0%, +52.7%] | +43.0% | +33.80% | [+23.20%, +45.45%] |
+| app_blend (tier-1) | close | funded | 141 | 61.7% | +33.8% | [+11.6%, +57.3%] | +42.7% | +32.18% | [+19.83%, +46.61%] |
+| wf_nodraft | open | pinnacle | 656 | 46.0% | +8.0% | [-2.6%, +18.7%] | +42.1% | -0.89% | [-3.17%, +1.97%] |
+| wf_nodraft (tier-1) | open | pinnacle | 308 | 47.1% | +11.9% | [-4.2%, +27.6%] | +35.2% | +1.20% | [-2.44%, +6.88%] |
+| wf_nodraft | open | funded | 618 | 46.6% | +15.1% | [+3.6%, +27.0%] | +53.3% | +11.53% | [+6.39%, +17.32%] |
+| wf_nodraft (tier-1) | open | funded | 311 | 50.2% | +20.0% | [+4.2%, +36.2%] | +45.6% | +12.50% | [+6.43%, +19.39%] |
+| wf_nodraft | t24 | pinnacle | 223 | 40.8% | -9.4% | [-25.0%, +7.1%] | +32.5% | -4.60% | [-7.25%, -1.91%] |
+| wf_nodraft (tier-1) | t24 | pinnacle | 114 | 38.6% | -13.9% | [-36.3%, +10.4%] | +32.1% | -4.44% | [-7.20%, -1.47%] |
+| wf_nodraft | t24 | funded | 203 | 45.3% | +8.9% | [-9.8%, +28.8%] | +37.1% | +2.67% | [-3.22%, +9.63%] |
+| wf_nodraft (tier-1) | t24 | funded | 116 | 48.3% | +16.6% | [-7.0%, +43.5%] | +33.4% | -0.89% | [-5.73%, +5.94%] |
+| wf_nodraft | t6 | pinnacle | 585 | 42.6% | -2.2% | [-12.1%, +8.5%] | +38.7% | -5.61% | [-6.94%, -4.21%] |
+| wf_nodraft (tier-1) | t6 | pinnacle | 299 | 41.1% | -6.0% | [-19.6%, +8.9%] | +33.0% | -4.56% | [-5.86%, -3.12%] |
+| wf_nodraft | t6 | funded | 544 | 45.8% | +17.5% | [+4.9%, +30.7%] | +51.2% | +11.91% | [+5.79%, +18.93%] |
+| wf_nodraft (tier-1) | t6 | funded | 300 | 47.3% | +19.5% | [+2.6%, +36.2%] | +44.3% | +11.19% | [+4.41%, +19.35%] |
+| wf_nodraft | close | pinnacle | 577 | 37.6% | -11.3% | [-21.7%, -0.8%] | +44.3% | -5.66% | [-5.77%, -5.54%] |
+| wf_nodraft (tier-1) | close | pinnacle | 306 | 36.9% | -14.5% | [-28.3%, +0.3%] | +33.0% | -5.25% | [-5.36%, -5.15%] |
+| wf_nodraft | close | funded | 570 | 42.1% | +7.6% | [-4.4%, +19.9%] | +54.4% | +11.63% | [+5.82%, +18.29%] |
+| wf_nodraft (tier-1) | close | funded | 308 | 42.9% | +6.1% | [-9.2%, +22.9%] | +45.4% | +10.49% | [+3.85%, +17.97%] |
+| ship_nodraft | open | pinnacle | 665 | 49.2% | +4.8% | [-5.0%, +14.3%] | +41.2% | -0.38% | [-2.70%, +2.47%] |
+| ship_nodraft (tier-1) | open | pinnacle | 321 | 51.4% | +7.3% | [-6.6%, +21.9%] | +33.7% | +1.03% | [-2.52%, +6.37%] |
+| ship_nodraft | open | funded | 641 | 48.0% | +13.0% | [+2.1%, +24.6%] | +52.0% | +12.10% | [+7.26%, +17.57%] |
+| ship_nodraft (tier-1) | open | funded | 340 | 49.4% | +10.9% | [-3.5%, +26.2%] | +42.8% | +12.33% | [+6.77%, +18.72%] |
+| ship_nodraft | t24 | pinnacle | 254 | 44.5% | -4.5% | [-19.9%, +11.8%] | +29.8% | -4.76% | [-7.36%, -1.84%] |
+| ship_nodraft (tier-1) | t24 | pinnacle | 133 | 42.9% | -6.1% | [-27.6%, +18.5%] | +29.0% | -3.64% | [-6.96%, +0.29%] |
+| ship_nodraft | t24 | funded | 213 | 50.2% | +13.6% | [-5.1%, +33.9%] | +36.2% | +3.79% | [-1.82%, +10.70%] |
+| ship_nodraft (tier-1) | t24 | funded | 123 | 48.8% | +5.6% | [-17.6%, +30.6%] | +32.9% | +0.09% | [-5.04%, +6.92%] |
+| ship_nodraft | t6 | pinnacle | 629 | 45.2% | -2.8% | [-12.1%, +7.4%] | +36.6% | -5.48% | [-6.64%, -4.26%] |
+| ship_nodraft (tier-1) | t6 | pinnacle | 325 | 44.0% | -6.8% | [-19.7%, +6.4%] | +30.9% | -4.52% | [-5.67%, -3.30%] |
+| ship_nodraft | t6 | funded | 564 | 46.8% | +12.7% | [+0.5%, +25.9%] | +50.6% | +11.74% | [+5.80%, +18.70%] |
+| ship_nodraft (tier-1) | t6 | funded | 315 | 45.7% | +5.8% | [-8.9%, +21.5%] | +43.2% | +10.02% | [+3.52%, +17.17%] |
+| ship_nodraft | close | pinnacle | 559 | 41.5% | -6.4% | [-17.1%, +4.5%] | +44.7% | -5.62% | [-5.73%, -5.50%] |
+| ship_nodraft (tier-1) | close | pinnacle | 299 | 41.8% | -8.4% | [-22.4%, +6.1%] | +33.2% | -5.26% | [-5.37%, -5.15%] |
+| ship_nodraft | close | funded | 608 | 42.9% | +2.7% | [-8.8%, +14.1%] | +51.9% | +10.11% | [+4.78%, +16.40%] |
+| ship_nodraft (tier-1) | close | funded | 330 | 43.3% | -0.2% | [-14.7%, +14.6%] | +43.3% | +9.28% | [+3.08%, +16.07%] |
+| pin_fair | open | funded | 245 | 36.7% | +21.4% | [-1.3%, +45.5%] | +52.5% | +36.24% | [+23.86%, +49.61%] |
+| pin_fair (tier-1) | open | funded | 129 | 40.3% | +15.9% | [-10.7%, +42.9%] | +47.1% | +35.56% | [+22.36%, +51.07%] |
+| pin_fair | t24 | funded | 50 | 36.0% | +37.6% | [-17.2%, +98.4%] | +45.2% | +31.22% | [+11.93%, +56.09%] |
+| pin_fair (tier-1) | t24 | funded | 18 | 38.9% | +34.2% | [-47.5%, +123.1%] | +25.6% | +22.71% | [+1.42%, +58.07%] |
+| pin_fair | t6 | funded | 151 | 44.4% | +79.6% | [+44.0%, +117.4%] | +71.4% | +63.98% | [+44.65%, +86.01%] |
+| pin_fair (tier-1) | t6 | funded | 77 | 45.5% | +67.2% | [+22.3%, +112.5%] | +66.5% | +62.10% | [+39.28%, +88.28%] |
+| pin_fair | close | funded | 200 | 47.0% | +50.4% | [+20.7%, +82.0%] | +53.2% | +53.16% | [+39.60%, +68.30%] |
+| pin_fair (tier-1) | close | funded | 102 | 45.1% | +63.2% | [+18.4%, +114.4%] | +51.7% | +51.75% | [+36.69%, +70.24%] |
+| pin_fair+guards | open | funded | 124 | 25.8% | -22.0% | [-47.8%, +6.7%] | +10.6% | +1.48% | [-2.61%, +5.85%] |
+| pin_fair+guards (tier-1) | open | funded | 56 | 28.6% | -26.3% | [-59.4%, +11.3%] | +9.9% | +5.16% | [+0.65%, +9.84%] |
+| pin_fair+guards | t24 | funded | 16 | 31.2% | -14.8% | [-79.2%, +62.7%] | +9.5% | -4.02% | [-14.42%, +4.53%] |
+| pin_fair+guards (tier-1) | t24 | funded | 4 | 50.0% | +32.5% | [-100.0%, +165.0%] | +6.5% | +5.64% | [+2.10%, +9.19%] |
+| pin_fair+guards | t6 | funded | 63 | 25.4% | -10.2% | [-49.1%, +33.9%] | +9.6% | +5.31% | [+1.12%, +9.53%] |
+| pin_fair+guards (tier-1) | t6 | funded | 33 | 21.2% | -13.7% | [-67.4%, +47.2%] | +9.7% | +6.30% | [+0.50%, +12.30%] |
+| pin_fair+guards | close | funded | 91 | 36.3% | +23.5% | [-22.7%, +75.6%] | +10.2% | +10.19% | [+9.39%, +11.00%] |
+| pin_fair+guards (tier-1) | close | funded | 49 | 32.7% | +52.0% | [-24.5%, +141.5%] | +10.0% | +9.97% | [+9.03%, +10.91%] |

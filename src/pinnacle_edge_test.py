@@ -132,6 +132,8 @@ def book_snaps(outs, start, t_open=None):
             continue
         pa, pb = at(a, t), at(b, t)
         out[k] = (pa, pb) if pa and pb else None
+        last = max([tt for tt, _ in a + b if tt <= t], default=None)
+        out[k + "_age_h"] = (t - last) / 3600 if last is not None else None
     out["open_hours"] = (start - t_open) / 3600
     return out
 
@@ -177,7 +179,9 @@ def blend(p_model_map, p_mkt_series, bo, hours):
 
 
 # ------------------------------------------------------------------ betting
-def sim(rows, pcol, snap, where, rng, tier1_only=False):
+def sim(rows, pcol, snap, where, rng, tier1_only=False, guards=False):
+    """guards=True adds the app's 2026-12-10 rule: funded quote changed within
+    6 h, and no edge over 20% on either side."""
     """Flat 1u bets by the app's rule. rows: list of dicts per series."""
     bets = []
     for r in rows:
@@ -196,13 +200,14 @@ def sim(rows, pcol, snap, where, rng, tier1_only=False):
             else:
                 for b in FUNDED:
                     pr = r["px"].get(b, {}).get(snap)
-                    if pr:
+                    age = r["px"].get(b, {}).get(snap + "_age_h")
+                    if pr and (not guards or (age is not None and age <= 6)):
                         prices.append(pr[side])
             if not prices:
                 continue
             d = max(prices)
             edge = ps * d - 1
-            if edge < 0.05 or (ps < 0.5 and edge > 0.20):
+            if edge < 0.05 or (ps < 0.5 and edge > 0.20) or (guards and edge > 0.20):
                 continue
             if best is None or edge > best[2]:
                 best = (side, d, edge, ps)
@@ -378,11 +383,11 @@ def main():
     say("\n| Predictor | Priced at | Where | Bets | Win% | ROI | ROI 95% CI | Mean edge | CLV | CLV 95% CI |"
         "\n|---|---|---|---|---|---|---|---|---|---|")
     res["sim"] = {}
-    for pcol in ("app_blend", "wf_nodraft", "ship_nodraft", "pin_fair"):
+    for pcol in ("app_blend", "wf_nodraft", "ship_nodraft", "pin_fair", "pin_fair+guards"):
         for s in ("open", "t24", "t6", "close"):
-            for where in (("funded",) if pcol == "pin_fair" else ("pinnacle", "funded")):
+            for where in (("funded",) if pcol.startswith("pin_fair") else ("pinnacle", "funded")):
                 for t1o in (False, True):
-                    o = sim(rows, pcol, s, where, rng, tier1_only=t1o)
+                    o = sim(rows, pcol.split("+")[0], s, where, rng, tier1_only=t1o, guards=pcol.endswith("guards"))
                     if not o:
                         continue
                     lab = f"{pcol}{' (tier-1)' if t1o else ''}"
