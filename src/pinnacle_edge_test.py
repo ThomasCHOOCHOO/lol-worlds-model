@@ -179,13 +179,16 @@ def blend(p_model_map, p_mkt_series, bo, hours):
 
 
 # ------------------------------------------------------------------ betting
-def sim(rows, pcol, snap, where, rng, tier1_only=False, guards=False):
+def sim(rows, pcol, snap, where, rng, tier1_only=False, guards=False, season_start_only=False,
+        books=None, keep=None):
     """guards=True adds the app's 2026-12-10 rule: funded quote changed within
     6 h, and no edge over 20% on either side."""
     """Flat 1u bets by the app's rule. rows: list of dicts per series."""
     bets = []
     for r in rows:
-        if r["bo"] < 3 or (tier1_only and not r["tier1"]):
+        if r["bo"] < 3 or (tier1_only and not r["tier1"]) or (season_start_only and not r["season_start"]):
+            continue
+        if keep is not None and not keep(r):
             continue
         p = r.get(f"{pcol}|{snap}")
         if p is None or not np.isfinite(p):
@@ -198,7 +201,7 @@ def sim(rows, pcol, snap, where, rng, tier1_only=False, guards=False):
                 if pr:
                     prices.append(pr[side])
             else:
-                for b in FUNDED:
+                for b in (books or FUNDED):
                     pr = r["px"].get(b, {}).get(snap)
                     age = r["px"].get(b, {}).get(snap + "_age_h")
                     if pr and (not guards or (age is not None and age <= 6)):
@@ -247,6 +250,22 @@ def main():
         df[k] = v
     games, agg = M.build_series(df)
     g1 = games[games.game_no == 1].set_index("series_id")
+
+    # season-start slice (roadmap item 1, 2026-12-12): games each team had
+    # played in the calendar year before a given time
+    team_dates = {}
+    for col in ("blue", "red"):
+        for t, d in zip(df[col], df["date"]):
+            team_dates.setdefault(t, []).append(d.timestamp())
+    for t in team_dates:
+        team_dates[t] = np.sort(np.array(team_dates[t]))
+
+    def n_before(team, ts):
+        v = team_dates.get(team)
+        if v is None:
+            return 0
+        y0 = datetime.fromtimestamp(ts, timezone.utc).replace(month=1, day=1, hour=0, minute=0, second=0).timestamp()
+        return int(np.searchsorted(v, ts) - np.searchsorted(v, y0))
 
     fx, books = load_odds(a.odds)
     with_pin = sum(1 for b in books.values() if "pinnacle" in b)
@@ -301,7 +320,8 @@ def main():
         r = {"sid": sid, "fid": fid, "league": sr.league, "tier1": sr.league in TIER1, "bo": int(sr.bo),
              "date": sr.start, "winner1": int(sr.series_winner == t1), "px": px,
              "open_hours": px["pinnacle"]["open_hours"],
-             "pin_close": fair(px["pinnacle"].get("close"))}
+             "pin_close": fair(px["pinnacle"].get("close")),
+             "season_start": min(n_before(t1, start), n_before(t2, start)) < 10}
         for mk in ("ship_nodraft", "wf_nodraft"):
             pm = float(gr[mk])
             pm = 1 - pm if flip_model else pm
@@ -356,6 +376,9 @@ def main():
     res["edge"] = {}
     bo = R.bo.to_numpy(int)
     t1m = R.tier1.to_numpy(bool)
+    ss = R.season_start.to_numpy(bool)
+    say(f"\nSeason-start series (either team in its first 10 games of the year): {int(ss.sum())}, "
+        f"tier-1 {int((ss & t1m).sum())}")
     for mk in ("wf_nodraft", "ship_nodraft"):
         for s in SNAPS:
             pin = R[f"pin|{s}"].to_numpy(float)
@@ -371,7 +394,8 @@ def main():
                 m = fit_series_blend(X[tr], y[tr], bo[tr])
                 pb[te] = [M.series_p(p, b) for p, b in zip(sig(X[te] @ m[1:] + m[0]), bo[te])]
             ok2 = ok & np.isfinite(pb)
-            for lab, mm in (("all", ok2), ("tier-1", ok2 & t1m), ("Bo3/Bo5", ok2 & (bo >= 3))):
+            for lab, mm in (("all", ok2), ("tier-1", ok2 & t1m), ("Bo3/Bo5", ok2 & (bo >= 3)),
+                            ("season-start", ok2 & ss), ("season-start tier-1", ok2 & ss & t1m)):
                 if mm.sum() < 30:
                     continue
                 res["edge"][f"{mk}|{s}|{lab}"] = M.compare(f"{mk} + Pinnacle {s} ({lab})", y[mm], pin[mm], pb[mm], grp[mm], rng)
@@ -395,6 +419,46 @@ def main():
                     say(f"| {lab} | {s} | {where} | {o['bets']} | {o['win']:.1%} | {o['roi']:+.1%} | "
                         f"[{o['roi_ci'][0]:+.1%}, {o['roi_ci'][1]:+.1%}] | {o['mean_edge']:+.1%} | "
                         f"{o['clv']:+.2%} | [{o['clv_ci'][0]:+.2%}, {o['clv_ci'][1]:+.2%}] |")
+
+    say("\n## 4. Season-start slice: betting sim (either team in its first 10 games of the year)")
+    say("\n| Predictor | Priced at | Where | Bets | Win% | ROI | ROI 95% CI | CLV | CLV 95% CI |"
+        "\n|---|---|---|---|---|---|---|---|---|")
+    for pcol in ("wf_nodraft", "ship_nodraft", "pin_fair+guards"):
+        for s_ in ("open", "t24", "t6", "close"):
+            for where in (("funded",) if pcol.startswith("pin_fair") else ("pinnacle", "funded")):
+                o = sim(rows, pcol.split("+")[0], s_, where, rng, guards=pcol.endswith("guards"),
+                        season_start_only=True)
+                if not o:
+                    continue
+                res["sim"][f"{pcol} (season-start)|{s_}|{where}"] = o
+                say(f"| {pcol} | {s_} | {where} | {o['bets']} | {o['win']:.1%} | {o['roi']:+.1%} | "
+                    f"[{o['roi_ci'][0]:+.1%}, {o['roi_ci'][1]:+.1%}] | "
+                    f"{o['clv']:+.2%} | [{o['clv_ci'][0]:+.2%}, {o['clv_ci'][1]:+.2%}] |")
+
+    say("\n## 5. Where do the alert edges live? Guarded rule (pin_fair+guards) by league and by book")
+    say("\nRoadmap item 4: the alert budget (~150 OddsPapi calls a month) should go where edges hold up. "
+        "Same guarded rule as the app, split Jan-Jun (H1) vs Jul-Dec (H2) 2026 so a league picked on H1 "
+        "can be checked on H2. Priced at T-6h (alerts price 1-6 h out) and close. CLV vs Pinnacle no-vig close.")
+    h1 = lambda r: r["date"] < pd.Timestamp("2026-07-01")
+    h2 = lambda r: r["date"] >= pd.Timestamp("2026-07-01")
+    leagues = [l for l, n in R[R.bo >= 3].league.value_counts().items() if n >= 25]
+    groups = [(f"league {l}", (lambda l: (lambda r: r["league"] == l))(l), None) for l in leagues]
+    groups += [(f"book {b}", None, [b]) for b in FUNDED] + [("all", None, None)]
+    res["where"] = {}
+    for s_ in ("t6", "close"):
+        say(f"\n### Priced at {s_}\n\n| Group | H1 bets | H1 CLV [95% CI] | H2 bets | H2 CLV [95% CI] | H2 ROI |"
+            "\n|---|---|---|---|---|---|")
+        for lab, f, bk in groups:
+            cells, rec = [], {}
+            for hn, hf in (("H1", h1), ("H2", h2)):
+                o = sim(rows, "pin_fair", s_, "funded", rng, guards=True, books=bk,
+                        keep=(lambda r, f=f, hf=hf: hf(r) and (f is None or f(r))))
+                rec[hn] = o
+                cells.append("0 | n/a" if not o else
+                             f"{o['bets']} | {o['clv']:+.2%} [{o['clv_ci'][0]:+.2%}, {o['clv_ci'][1]:+.2%}]")
+            res["where"][f"{lab}|{s_}"] = rec
+            h2o = rec["H2"]
+            say(f"| {lab} | {cells[0]} | {cells[1]} | {'n/a' if not h2o else format(h2o['roi'], '+.1%')} |")
 
     os.makedirs(os.path.dirname(REPORT_MD), exist_ok=True)
     with open(REPORT_MD, "w", encoding="utf-8") as f:
