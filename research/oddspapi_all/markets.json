@@ -1,0 +1,527 @@
+[
+{
+"marketId": 181,
+"marketLength": 2,
+"marketName": "Winner",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "result",
+"marketType": "moneyline",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 181,
+"outcomeName": "1"
+},
+{
+"outcomeId": 182,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 183,
+"marketLength": 2,
+"marketName": "Total Maps Over Under",
+"playerProp": false,
+"sportId": 18,
+"handicap": 2.5,
+"period": "result",
+"marketType": "totals",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 183,
+"outcomeName": "Over"
+},
+{
+"outcomeId": 184,
+"outcomeName": "Under"
+}
+]
+},
+{
+"marketId": 185,
+"marketLength": 2,
+"marketName": "Total Maps Over Under",
+"playerProp": false,
+"sportId": 18,
+"handicap": 3.5,
+"period": "result",
+"marketType": "totals",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 185,
+"outcomeName": "Over"
+},
+{
+"outcomeId": 186,
+"outcomeName": "Under"
+}
+]
+},
+{
+"marketId": 187,
+"marketLength": 2,
+"marketName": "Total Maps Over Under",
+"playerProp": false,
+"sportId": 18,
+"handicap": 4.5,
+"period": "result",
+"marketType": "totals",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 187,
+"outcomeName": "Over"
+},
+{
+"outcomeId": 188,
+"outcomeName": "Under"
+}
+]
+},
+{
+"marketId": 189,
+"marketLength": 2,
+"marketName": "Total Maps Over Under",
+"playerProp": false,
+"sportId": 18,
+"handicap": 5.5,
+"period": "result",
+"marketType": "totals",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 189,
+"outcomeName": "Over"
+},
+{
+"outcomeId": 1810,
+"outcomeName": "Under"
+}
+]
+},
+{
+"marketId": 1817,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -3.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1817,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1818,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1819,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -3.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1819,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1820,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1821,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -2.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1821,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1822,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1823,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -2.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1823,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1824,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1825,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -1.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1825,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1826,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1827,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -1.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1827,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1828,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1829,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": -0.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1829,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1830,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1831,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1831,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1832,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1833,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1833,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1834,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1835,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 1.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1835,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1836,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1837,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 1.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1837,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1838,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1839,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 2.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1839,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1840,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1841,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 2.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1841,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1842,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1843,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 3.0,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1843,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1844,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1845,
+"marketLength": 2,
+"marketName": "Maps Handicap",
+"playerProp": false,
+"sportId": 18,
+"handicap": 3.5,
+"period": "result",
+"marketType": "spreads",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1845,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1846,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1847,
+"marketLength": 2,
+"marketName": "First Map Winner (incl. overtime)",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "p1",
+"marketType": "moneyline",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1847,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1848,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1849,
+"marketLength": 2,
+"marketName": "Second Map Winner (incl. overtime)",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "p2",
+"marketType": "moneyline",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1849,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1850,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1851,
+"marketLength": 2,
+"marketName": "Third Map Winner (incl. overtime)",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "p3",
+"marketType": "moneyline",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1851,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1852,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1853,
+"marketLength": 2,
+"marketName": "Fourth Map Winner (incl. overtime)",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "p4",
+"marketType": "moneyline",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1853,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1854,
+"outcomeName": "2"
+}
+]
+},
+{
+"marketId": 1855,
+"marketLength": 2,
+"marketName": "Fifth Map Winner (incl. overtime)",
+"playerProp": false,
+"sportId": 18,
+"handicap": 0.0,
+"period": "p5",
+"marketType": "moneyline",
+"statType": "score",
+"outcomes": [
+{
+"outcomeId": 1855,
+"outcomeName": "1"
+},
+{
+"outcomeId": 1856,
+"outcomeName": "2"
+}
+]
+}
+]
