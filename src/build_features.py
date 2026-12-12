@@ -84,6 +84,14 @@ YEAR_KEEP = 0.6  # 40% regression toward 1500 each new calendar year
 # blend stays OFF. This takes effect at the next season boundary
 # (2027); it does not change the current v1.3.8 ratings.
 SEASON_START_PRIOR_W = 1.0
+# Early-season Elo speed (2026-12-12, roadmap item 6, Thomas: teams take time
+# to settle each new season; reports/early_season_k_test.md): each team's
+# first EARLY_GAMES games of a calendar year update with K=EARLY_K, then
+# ELO_K. Pre-registered arm K=36 for the first 10 passed the gate pooled over
+# 2025+2026 (first-20 window +0.0036 [+0.0023, +0.0050]). EARLY_K = ELO_K
+# turns it off.
+EARLY_K = 36
+EARLY_GAMES = 10
 FORM_N = 20
 FORM_PSEUDO = 8
 BLUE_PSEUDO = 10
@@ -189,6 +197,9 @@ def main():
                          "season-start Elo (default 1.0, shipped; 0.0 "
                          "reproduces the pre-prior baseline and skips the "
                          "player replay)")
+    ap.add_argument("--early-season-k", type=float, default=EARLY_K,
+                    help=f"Elo K for each team's first {EARLY_GAMES} games of a "
+                         f"year (default {EARLY_K}; {ELO_K} = off)")
     args = ap.parse_args()
 
     os.makedirs(PROC_DIR, exist_ok=True)
@@ -305,6 +316,7 @@ def main():
     rows = []
     cur_year = None
     seen_this_year = set()  # teams whose season-start prior was applied
+    games_this_year = defaultdict(int)  # per team, for the early-season K
     for i, gid in enumerate(game_ids):
         t = game_date[gid]
         if cur_year is None:
@@ -315,6 +327,7 @@ def main():
                 elo[team] = ELO_INIT + YEAR_KEEP * (elo[team] - ELO_INIT)
             cur_year = t.year
             seen_this_year = set()
+            games_this_year = defaultdict(int)
 
         try:
             blue = side_team[(gid, "Blue")]
@@ -372,8 +385,12 @@ def main():
 
         # ---- update state with this game (strictly after feature computation) ----
         exp_blue = 1.0 / (1.0 + 10.0 ** (-(eb - er) / 400.0))
-        elo[blue] = eb + ELO_K * (blue_win - exp_blue)
-        elo[red] = er + ELO_K * ((1 - blue_win) - (1 - exp_blue))
+        kb = args.early_season_k if games_this_year[blue] < EARLY_GAMES else ELO_K
+        kr = args.early_season_k if games_this_year[red] < EARLY_GAMES else ELO_K
+        elo[blue] = eb + kb * (blue_win - exp_blue)
+        elo[red] = er + kr * ((1 - blue_win) - (1 - exp_blue))
+        games_this_year[blue] += 1
+        games_this_year[red] += 1
         fb_dq = form[blue]
         fb_dq.append(blue_win)
         if len(fb_dq) > FORM_N:
