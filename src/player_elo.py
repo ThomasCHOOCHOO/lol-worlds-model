@@ -46,6 +46,8 @@ from datetime import timedelta
 
 import pandas as pd
 
+from region_offsets import season_csvs
+
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW_DIR = os.environ.get("LOL_RAW_DIR") or os.path.join(BASE, "data", "raw")
 PROC_DIR = os.path.join(BASE, "data", "processed")
@@ -94,8 +96,7 @@ def split_key(s):
 
 def load_player_rows():
     frames = []
-    for year in ("2024", "2025", "2026"):
-        path = os.path.join(RAW_DIR, f"{year}.csv")
+    for path in season_csvs(RAW_DIR):
         df = pd.read_csv(path, usecols=COLS, low_memory=False)
         frames.append(df)
     df = pd.concat(frames, ignore_index=True)

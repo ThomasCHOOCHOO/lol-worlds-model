@@ -134,6 +134,8 @@ unless the gate passes AND you add `--promote-model`. Report:
 
 - Drive "quota exceeded": download the CSV in your browser, then
   `py -3.13 src\pipeline.py --csv "$HOME\Downloads\<file>.csv" --to-app`.
+- 2027 games: only the 2026 file downloads by itself, so pass the 2027 file with
+  `--csv`. It is saved as `data/raw/2027.csv`, beside the older seasons.
 - `--dry-run` builds and gates without touching `model/`.
 
 `model/phone_artifacts.json` is the single source of truth: the CLI

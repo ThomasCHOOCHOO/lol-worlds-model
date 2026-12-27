@@ -35,6 +35,7 @@ never elo_diff_adj (fitting on adjusted Elo would be circular).
 For backtests, pass cutoff=... to fit on cross-region games strictly
 before the cutoff (no future leakage).
 """
+import glob
 import json
 import math
 import os
@@ -94,13 +95,15 @@ LOGIT_TO_ELO = 400.0 / math.log(10.0)  # d(Elo)/d(logit)
 ELO_TO_LOGIT = math.log(10.0) / 400.0
 
 
+def season_csvs(raw_dir=RAW_DIR):
+    """Every data/raw/<year>.csv, oldest first (skips the 2026_backup_* copies)."""
+    return sorted(glob.glob(os.path.join(raw_dir, "20[0-9][0-9].csv")))
+
+
 def load_team_appearances(raw_dir=RAW_DIR):
     """Team rows from the raw Oracle's Elixir CSVs -> (team, league, date)."""
     frames = []
-    for year in ("2024", "2025", "2026"):
-        path = os.path.join(raw_dir, f"{year}.csv")
-        if not os.path.exists(path):
-            continue
+    for path in season_csvs(raw_dir):
         df = pd.read_csv(path, usecols=["date", "league", "position", "teamname"],
                          low_memory=False)
         frames.append(df[df["position"] == "team"])

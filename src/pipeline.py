@@ -4,7 +4,7 @@ retrain against the shipping gate, export, and hand the file to the app.
     py -3.13 src\\pipeline.py                 # the normal run
     py -3.13 src\\pipeline.py --to-app        # ...and copy the new file into the app repo
     py -3.13 src\\pipeline.py --csv C:\\Users\\thoma\\Downloads\\2026.csv
-                                              # use a 2026 CSV you downloaded yourself
+                                              # use a CSV you downloaded yourself (any season)
     py -3.13 src\\pipeline.py --promote-model # ship new coefficients IF the gate passes
 
 What it does, in order:
@@ -49,6 +49,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import joblib  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from region_offsets import season_csvs  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(BASE, "src")
@@ -125,15 +126,17 @@ def download_2026(dest):
     return False, "download failed (network or Drive block)"
 
 
-def install_2026(src_csv, reason):
-    dest = os.path.join(RAW_DIR, "2026.csv")
+def install_csv(src_csv, reason):
+    """Install as data/raw/<year>.csv, the year being that of its newest game."""
+    year = max_game_date(src_csv)[:4]
+    dest = os.path.join(RAW_DIR, f"{year}.csv")
     if os.path.exists(dest):
-        backup = os.path.join(RAW_DIR, f"2026_backup_{max_game_date(dest)}.csv")
+        backup = os.path.join(RAW_DIR, f"{year}_backup_{max_game_date(dest)}.csv")
         if not os.path.exists(backup):
             shutil.copy2(dest, backup)
             say(f"  backed up the old CSV to data/raw/{os.path.basename(backup)}")
     shutil.copy2(src_csv, dest)
-    say(f"  installed new 2026.csv ({reason})")
+    say(f"  installed new {year}.csv ({reason})")
 
 
 def pull(args):
@@ -147,7 +150,7 @@ def pull(args):
     have = max_game_date(cur) if os.path.exists(cur) else None
     if args.csv:
         latest = max_game_date(args.csv)
-        install_2026(args.csv, f"--csv, games through {latest}")
+        install_csv(args.csv, f"--csv, games through {latest}")
     elif args.no_download:
         say("  --no-download: using the CSV already in data/raw")
     else:
@@ -157,7 +160,7 @@ def pull(args):
         if ok:
             latest = max_game_date(tmp.name)
             if not have or latest > have:
-                install_2026(tmp.name, f"games through {latest}")
+                install_csv(tmp.name, f"games through {latest}")
             else:
                 say(f"  downloaded file has nothing newer than {have}; kept yours")
         else:
@@ -168,8 +171,11 @@ def pull(args):
         os.remove(tmp.name)
     if not os.path.exists(cur):
         raise SystemExit("data/raw/2026.csv missing; pass --csv <path>")
-    latest = max_game_date(cur)
-    say(f"  data/raw/2026.csv has games through {latest}")
+    newest = season_csvs(RAW_DIR)[-1]
+    latest = max_game_date(newest)
+    say(f"  data/raw/{os.path.basename(newest)} has games through {latest}")
+    if not args.csv and datetime.now().year > 2026:
+        say("  Note: only the 2026 file downloads by itself. For newer games pass --csv <file>.")
     return latest
 
 
@@ -475,7 +481,7 @@ def write_json(path, obj):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--csv", help="use this 2026 Oracle's Elixir CSV instead of downloading")
+    ap.add_argument("--csv", help="use this Oracle's Elixir CSV (any season) instead of downloading")
     ap.add_argument("--no-download", action="store_true", help="use data/raw as is")
     ap.add_argument("--gate-from", help="first day of the gate's test games "
                     "(default: the day after the shipped snapshot date)")
