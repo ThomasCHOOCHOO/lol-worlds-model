@@ -2,6 +2,7 @@
 import json
 import os
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "src"))
@@ -38,6 +39,21 @@ def test_versions_and_windows():
     assert pipeline.bump("1.4.1", "patch") == "1.4.2"
     assert pipeline.bump("1.4.1", "minor") == "1.5.0"
     assert pipeline.windows_ending("2026-10-01") == ("2026-07-01", "2026-09-01", "2026-10-01")
+
+
+def test_new_season_csv_keeps_the_old_one():
+    real, pipeline.RAW_DIR = pipeline.RAW_DIR, tempfile.mkdtemp()
+    try:
+        for day in ("2026-12-20", "2027-01-15", "2027-01-20"):
+            src = os.path.join(tempfile.mkdtemp(), "download.csv")
+            with open(src, "w", encoding="utf-8") as f:
+                f.write(f"gameid,date,x\ng1,{day} 10:00:00,1\n")
+            pipeline.install_csv(src, "test")
+        names = [os.path.basename(p) for p in pipeline.season_csvs(pipeline.RAW_DIR)]
+        assert names == ["2026.csv", "2027.csv"]  # and not 2027_backup_2027-01-15.csv
+        assert pipeline.max_game_date(os.path.join(pipeline.RAW_DIR, "2027.csv")) == "2027-01-20"
+    finally:
+        pipeline.RAW_DIR = real
 
 
 if __name__ == "__main__":

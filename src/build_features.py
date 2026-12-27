@@ -62,7 +62,7 @@ import pandas as pd
 
 import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from region_offsets import apply_offsets, load_offsets, load_team_year  # noqa: E402
+from region_offsets import apply_offsets, load_offsets, load_team_year, season_csvs  # noqa: E402
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW_DIR = os.environ.get("LOL_RAW_DIR") or os.path.join(BASE, "data", "raw")
@@ -141,8 +141,7 @@ class Trail:
 
 def load_games():
     frames = []
-    for year in ("2024", "2025", "2026"):
-        path = os.path.join(RAW_DIR, f"{year}.csv")
+    for path in season_csvs(RAW_DIR):
         # patch must stay a string: "16.10" would otherwise coerce to float 16.1
         df = pd.read_csv(path, usecols=COLS, dtype={"patch": str}, low_memory=False)
         frames.append(df)
